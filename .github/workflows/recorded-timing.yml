@@ -1,0 +1,25 @@
+name: Recorded sensor timing replay
+on:
+  push:
+    paths:
+      - 'robotcrashlab/recorded_timing.py'
+      - 'tests/test_recorded_timing.py'
+      - '.github/workflows/recorded-timing.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p test_recorded_timing.py -v
+      - run: python -m robotcrashlab.recorded_timing
+      - uses: actions/upload-artifact@v4
+        with:
+          name: recorded-timing
+          path: results/recorded-timing.json
