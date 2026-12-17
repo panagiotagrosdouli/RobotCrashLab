@@ -1,0 +1,71 @@
+name: Publish verified scan-matching recovery recording
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/publish-scan-recovery.yml'
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: publish-scan-recovery
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-navigation-fault
+          run-id: 50120956498
+          github-token: ${{ github.token }}
+          path: /tmp/recovery
+      - name: Verify native evidence and copy exact recording
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          p=Path('/tmp/recovery')
+          m=json.loads((p/'mission.json').read_text())
+          r=json.loads((p/'evidence_receipt.json').read_text())
+          a=json.loads((p/'attitude_audit.json').read_text())
+          g=json.loads((p/'gate.json').read_text())
+          pre=json.loads((p/'preflight.json').read_text())
+          assert r['passed'] is True and m['passed'] is True and m['status']==4 and m['error']==0
+          assert m['slam_variant']=='scan_matching' and m['world_variant']=='stable'
+          assert m['stale_seen'] and m['resumed'] and g['dropped']==19
+          assert a['passed'] and a['max_tilt_deg']<=5 and pre['passed']
+          for name,digest in r['sha256'].items():
+              assert hashlib.sha256((p/name).read_bytes()).hexdigest()==digest,name
+          assert hashlib.sha256((p/'mission.mp4').read_bytes()).hexdigest()=='f871e956d2450f3794fa90a377d4afdb8994c3d41681247a61119bf52b9c396b'
+          PY
+          ffmpeg -v error -xerror -i /tmp/recovery/mission.mp4 -f null -
+          dst=docs/demo-scan-recovery
+          mkdir -p "$dst"
+          cp /tmp/recovery/{mission.mp4,mission.json,gate.json,attitude_audit.json,preflight.json,evidence_receipt.json,video_metadata.json,map.pgm,map.json,report.html,world.sdf,slam.yaml,nav2.yaml} "$dst/"
+          ffmpeg -v error -y -i "$dst/mission.mp4" -vf 'fps=6,scale=800:-1:flags=lanczos' -loop 0 "$dst/demo.gif"
+          ffmpeg -v error -y -ss 3 -i "$dst/mission.mp4" -frames:v 1 "$dst/frame.png"
+          (cd "$dst"; sha256sum * > /tmp/scan-recovery-sha256; mv /tmp/scan-recovery-sha256 SHA256SUMS)
+      - name: Publish original evidence and feature animated recording
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('README.md')
+          s=p.read_text()
+          old='[![Actual stabilized LiDAR fault recovery — animated simulation](docs/demo-stable-recovery/demo.gif)](docs/demo-stable-recovery/mission.mp4)'
+          new='[![Successful LiDAR recovery with active SLAM — actual animated simulation](docs/demo-scan-recovery/demo.gif)](docs/demo-scan-recovery/mission.mp4)\n\n**[Watch the scan-matching recovery MP4](docs/demo-scan-recovery/mission.mp4)** · [Earlier odometry-only recovery](docs/demo-stable-recovery/mission.mp4)'
+          if old in s:p.write_text(s.replace(old,new,1))
+          elif new not in s:raise SystemExit('README recovery marker missing')
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md docs/demo-scan-recovery
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Feature verified scan-matching LiDAR recovery video and telemetry"
+          git pull --rebase origin main
+          git push origin HEAD:main

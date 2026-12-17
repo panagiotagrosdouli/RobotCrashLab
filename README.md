@@ -4,7 +4,7 @@
 
 [![Actual stabilized LiDAR fault recovery — animated simulation](docs/demo-stable-recovery/demo.gif)](docs/demo-stable-recovery/mission.mp4)
 
-[Watch native fault-recovery MP4](docs/demo-stable-recovery/mission.mp4) · [Four-arm results](docs/STABLE_NATIVE_RESULTS.md) · [Original CI](https://github.com/panagiotagrosdouli/RobotCrashLab/actions/runs/50047608318). The stable odometry-only arm recovered after 20 dropped LiDAR messages and passed Nav2 and evidence acceptance. The fault scan-matching arm failed readiness; three of four arms passed. Not general hardware validation.
+[Watch native fault-recovery MP4](docs/demo-stable-recovery/mission.mp4) · [Four-arm results](docs/STABLE_NATIVE_RESULTS.md) · [Original CI](https://github.com/panagiotagrosdouli/RobotCrashLab/actions/runs/50047608318). The first stabilized run passed three of four arms; one scan-matching startup failed and subsequently passed on explicit retry. The new startup-validated run passed **all four arms**, including actual LiDAR recovery with scan matching enabled. [Replication results](docs/NATIVE_REPLICATION.md). Not general hardware validation.
 
 
 [![RobotCrashLab — live Gazebo and RViz2 autonomous navigation](docs/demo-clean/demo.gif)](docs/demo-clean/mission.mp4)
@@ -56,7 +56,7 @@ Actual local demo output and unit-test logs: [PILOT_RESULTS.json](docs/PILOT_RES
 
 ## Next milestones
 
-1. Replicate the stabilized fault-recovery experiment with scan matching enabled and independent seeds.
+1. Extend the successful four-arm commissioning runs to multiple independent randomized scenarios and seeds.
 2. Characterize startup reliability and add contact-based collision evidence.
 3. Extend the native fault suite to actuator slip and delayed sensor delivery; compare controllers under paired conditions.
 
