@@ -1,0 +1,281 @@
+{
+  "run": "https://github.com/panagiotagrosdouli/RobotCrashLab/actions/runs/50034670832",
+  "job": 154241064657,
+  "source": "observed completed GitHub Actions job output",
+  "result": {
+    "scope": "recorded sample times; synthetic arrival/fault schedule, not recorded network failures or closed-loop recovery",
+    "source_commit": "b45da3bc7ab623fdef6e01247021daebf7983f29",
+    "rows": [
+      {
+        "sequence": 1,
+        "input_url": "https://raw.githubusercontent.com/AaltoML/magnetic-data/b45da3bc7ab623fdef6e01247021daebf7983f29/data/invensense/1-time.csv",
+        "sha256": "17a291e0fdd1f4ed284ca90025982deff3ed1a630a614795f2cf8f3b668ae0d2",
+        "samples": 8875,
+        "median_interval_s": 0.020000000000003126,
+        "duration_s": 177.48,
+        "metrics": {
+          "clean": {
+            "receipt": {
+              "enabled_fault_slots": 0,
+              "disabled_clean_slots": 2,
+              "detection_s": null,
+              "recovery_after_detection_s": null
+            },
+            "source": {
+              "enabled_fault_slots": 0,
+              "disabled_clean_slots": 2,
+              "detection_s": null,
+              "recovery_after_detection_s": null
+            },
+            "strict": {
+              "enabled_fault_slots": 0,
+              "disabled_clean_slots": 2,
+              "detection_s": null,
+              "recovery_after_detection_s": null
+            }
+          },
+          "dropout": {
+            "receipt": {
+              "enabled_fault_slots": 3,
+              "disabled_clean_slots": 4,
+              "detection_s": 0.060000000000002274,
+              "recovery_after_detection_s": 0.03999999999999204
+            },
+            "source": {
+              "enabled_fault_slots": 1,
+              "disabled_clean_slots": 4,
+              "detection_s": 0.020000000000010232,
+              "recovery_after_detection_s": 0.03999999999999204
+            },
+            "strict": {
+              "enabled_fault_slots": 1,
+              "disabled_clean_slots": 4,
+              "detection_s": 0.020000000000010232,
+              "recovery_after_detection_s": 0.03999999999999204
+            }
+          },
+          "replay": {
+            "receipt": {
+              "enabled_fault_slots": 2219,
+              "disabled_clean_slots": 2,
+              "detection_s": null,
+              "recovery_after_detection_s": null
+            },
+            "source": {
+              "enabled_fault_slots": 1,
+              "disabled_clean_slots": 4,
+              "detection_s": 0.020000000000010232,
+              "recovery_after_detection_s": 0.03999999999999204
+            },
+            "strict": {
+              "enabled_fault_slots": 0,
+              "disabled_clean_slots": 4,
+              "detection_s": 0,
+              "recovery_after_detection_s": 0.03999999999999204
+            }
+          },
+          "mixed": {
+            "receipt": {
+              "enabled_fault_slots": 2219,
+              "disabled_clean_slots": 2,
+              "detection_s": null,
+              "recovery_after_detection_s": null
+            },
+            "source": {
+              "enabled_fault_slots": 2219,
+              "disabled_clean_slots": 2,
+              "detection_s": null,
+              "recovery_after_detection_s": null
+            },
+            "strict": {
+              "enabled_fault_slots": 1,
+              "disabled_clean_slots": 3,
+              "detection_s": 0.020000000000010232,
+              "recovery_after_detection_s": 0.01999999999998181
+            }
+          }
+        }
+      },
+      {
+        "sequence": 2,
+        "input_url": "https://raw.githubusercontent.com/AaltoML/magnetic-data/b45da3bc7ab623fdef6e01247021daebf7983f29/data/invensense/2-time.csv",
+        "sha256": "566362a68d0d5bbcfe07791f24532be2c32c3723e11bd0a301e204ef0f63f219",
+        "samples": 9105,
+        "median_interval_s": 0.019999999999999574,
+        "duration_s": 182.08,
+        "metrics": {
+          "clean": {
+            "receipt": {
+              "enabled_fault_slots": 0,
+              "disabled_clean_slots": 2,
+              "detection_s": null,
+              "recovery_after_detection_s": null
+            },
+            "source": {
+              "enabled_fault_slots": 0,
+              "disabled_clean_slots": 2,
+              "detection_s": null,
+              "recovery_after_detection_s": null
+            },
+            "strict": {
+              "enabled_fault_slots": 0,
+              "disabled_clean_slots": 2,
+              "detection_s": null,
+              "recovery_after_detection_s": null
+            }
+          },
+          "dropout": {
+            "receipt": {
+              "enabled_fault_slots": 3,
+              "disabled_clean_slots": 4,
+              "detection_s": 0.060000000000002274,
+              "recovery_after_detection_s": 0.04000000000000625
+            },
+            "source": {
+              "enabled_fault_slots": 1,
+              "disabled_clean_slots": 4,
+              "detection_s": 0.01999999999999602,
+              "recovery_after_detection_s": 0.04000000000000625
+            },
+            "strict": {
+              "enabled_fault_slots": 1,
+              "disabled_clean_slots": 4,
+              "detection_s": 0.01999999999999602,
+              "recovery_after_detection_s": 0.04000000000000625
+            }
+          },
+          "replay": {
+            "receipt": {
+              "enabled_fault_slots": 2276,
+              "disabled_clean_slots": 2,
+              "detection_s": null,
+              "recovery_after_detection_s": null
+            },
+            "source": {
+              "enabled_fault_slots": 1,
+              "disabled_clean_slots": 4,
+              "detection_s": 0.01999999999999602,
+              "recovery_after_detection_s": 0.04000000000000625
+            },
+            "strict": {
+              "enabled_fault_slots": 0,
+              "disabled_clean_slots": 4,
+              "detection_s": 0,
+              "recovery_after_detection_s": 0.04000000000000625
+            }
+          },
+          "mixed": {
+            "receipt": {
+              "enabled_fault_slots": 2276,
+              "disabled_clean_slots": 2,
+              "detection_s": null,
+              "recovery_after_detection_s": null
+            },
+            "source": {
+              "enabled_fault_slots": 2276,
+              "disabled_clean_slots": 2,
+              "detection_s": null,
+              "recovery_after_detection_s": null
+            },
+            "strict": {
+              "enabled_fault_slots": 1,
+              "disabled_clean_slots": 4,
+              "detection_s": 0.01999999999999602,
+              "recovery_after_detection_s": 0.04000000000000625
+            }
+          }
+        }
+      },
+      {
+        "sequence": 3,
+        "input_url": "https://raw.githubusercontent.com/AaltoML/magnetic-data/b45da3bc7ab623fdef6e01247021daebf7983f29/data/invensense/3-time.csv",
+        "sha256": "061ee5a2d6a220b272e390631b739874dffbf64b4604fd777cb7a2270ad87458",
+        "samples": 9404,
+        "median_interval_s": 0.01999999999999602,
+        "duration_s": 188.06,
+        "metrics": {
+          "clean": {
+            "receipt": {
+              "enabled_fault_slots": 0,
+              "disabled_clean_slots": 2,
+              "detection_s": null,
+              "recovery_after_detection_s": null
+            },
+            "source": {
+              "enabled_fault_slots": 0,
+              "disabled_clean_slots": 2,
+              "detection_s": null,
+              "recovery_after_detection_s": null
+            },
+            "strict": {
+              "enabled_fault_slots": 0,
+              "disabled_clean_slots": 2,
+              "detection_s": null,
+              "recovery_after_detection_s": null
+            }
+          },
+          "dropout": {
+            "receipt": {
+              "enabled_fault_slots": 3,
+              "disabled_clean_slots": 4,
+              "detection_s": 0.060000000000002274,
+              "recovery_after_detection_s": 0.03999999999999204
+            },
+            "source": {
+              "enabled_fault_slots": 1,
+              "disabled_clean_slots": 4,
+              "detection_s": 0.020000000000010232,
+              "recovery_after_detection_s": 0.03999999999999204
+            },
+            "strict": {
+              "enabled_fault_slots": 1,
+              "disabled_clean_slots": 4,
+              "detection_s": 0.020000000000010232,
+              "recovery_after_detection_s": 0.03999999999999204
+            }
+          },
+          "replay": {
+            "receipt": {
+              "enabled_fault_slots": 2351,
+              "disabled_clean_slots": 2,
+              "detection_s": null,
+              "recovery_after_detection_s": null
+            },
+            "source": {
+              "enabled_fault_slots": 1,
+              "disabled_clean_slots": 4,
+              "detection_s": 0.020000000000010232,
+              "recovery_after_detection_s": 0.03999999999999204
+            },
+            "strict": {
+              "enabled_fault_slots": 0,
+              "disabled_clean_slots": 4,
+              "detection_s": 0,
+              "recovery_after_detection_s": 0.03999999999999204
+            }
+          },
+          "mixed": {
+            "receipt": {
+              "enabled_fault_slots": 2351,
+              "disabled_clean_slots": 2,
+              "detection_s": null,
+              "recovery_after_detection_s": null
+            },
+            "source": {
+              "enabled_fault_slots": 2351,
+              "disabled_clean_slots": 2,
+              "detection_s": null,
+              "recovery_after_detection_s": null
+            },
+            "strict": {
+              "enabled_fault_slots": 0,
+              "disabled_clean_slots": 4,
+              "detection_s": 0,
+              "recovery_after_detection_s": 0.03999999999999204
+            }
+          }
+        }
+      }
+    ]
+  }
+}
