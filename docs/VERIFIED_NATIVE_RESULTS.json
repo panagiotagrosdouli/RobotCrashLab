@@ -1,0 +1,67 @@
+{
+  "date": "2026-12-17",
+  "commit": "c4104ff066e8a1abc41b4938658cd8a165322c9d",
+  "imu": {
+    "run_id": 50028954295,
+    "abort": {
+      "artifact_id": 17104535464,
+      "passed": true,
+      "truth_displacement_m": 0.7341362646423664,
+      "relay_received": 289,
+      "relay_dropped": 100,
+      "imu_count": 161,
+      "stopped_samples": 44,
+      "first_stale_imu_age_s": 0.3642244270000674,
+      "first_stale_wall_s": 3.341645620999998,
+      "first_healthy_after_stale_wall_s": 5.044351386000017
+    },
+    "recover": {
+      "artifact_id": 17104430738,
+      "passed": true,
+      "truth_displacement_m": 1.514917240279223,
+      "relay_received": 463,
+      "relay_dropped": 100,
+      "imu_count": 338,
+      "stopped_samples": 44,
+      "first_stale_imu_age_s": 0.3584871160000489,
+      "first_stale_wall_s": 3.3326807779999967,
+      "first_healthy_after_stale_wall_s": 5.025737886999991
+    }
+  },
+  "navigation": {
+    "run_id": 50028954297,
+    "clean": {
+      "artifact_id": 17103292182,
+      "mission_passed": true,
+      "job_passed": false,
+      "status": 4,
+      "error": 0,
+      "truth_displacement_m": 1.4249438911020917,
+      "map_goal_error_m": 0.07885489241569293,
+      "known_map_cells": 8438,
+      "scan_count": 62,
+      "feedback_count": 409,
+      "recording_valid": false
+    },
+    "fault": {
+      "artifact_id": 17104905322,
+      "mission_passed": false,
+      "job_passed": false,
+      "status": 6,
+      "error": 102,
+      "truth_displacement_m": 0.6237753419986233,
+      "map_goal_error_m": 1.0462059267949544,
+      "known_map_cells": 7299,
+      "scan_count": 45,
+      "feedback_count": 204,
+      "stale_seen": true,
+      "resumed": false,
+      "recording_valid": true,
+      "video_duration_s": 8.9,
+      "video_resolution": [
+        1600,
+        900
+      ]
+    }
+  }
+}

@@ -18,6 +18,7 @@ from tf2_msgs.msg import TFMessage
 from std_msgs.msg import Bool
 from tf2_ros import Buffer, TransformListener
 from rclpy.time import Time
+from robotcrashlab.nav_retry import retryable
 
 class Observer(Node):
     def __init__(self):
@@ -58,7 +59,7 @@ class Observer(Node):
                                map_xy=[loc.translation.x,loc.translation.y] if loc else None))
 def main():
     p=argparse.ArgumentParser();p.add_argument("--output",type=Path,required=True);p.add_argument("--inject",action="store_true");a=p.parse_args()
-    rclpy.init();n=Observer();reason="readiness_timeout";start=None;target=None;status=None;error=None;error_msg=None;handle=None
+    rclpy.init();n=Observer();reason="readiness_timeout";start=None;target=None;status=None;error=None;error_msg=None;handle=None;attempts=[]
     try:
         until=time.monotonic()+120
         while time.monotonic()<until:
@@ -73,19 +74,47 @@ def main():
             target=(loc.translation.x+1.6*math.cos(yaw),loc.translation.y+1.6*math.sin(yaw))
             goal=NavigateToPose.Goal();goal.pose.header.frame_id="map";goal.pose.header.stamp=n.get_clock().now().to_msg()
             goal.pose.pose.position.x=target[0];goal.pose.pose.position.y=target[1];goal.pose.pose.orientation=q
-            future=n.action.send_goal_async(goal,feedback_callback=n.feedback);rclpy.spin_until_future_complete(n,future,timeout_sec=15)
-            handle=future.result() if future.done() else None
-            reason="goal_rejected"
-            if handle is not None and handle.accepted:
-                result=handle.get_result_async();begin=time.monotonic();reason="action_timeout"
-                while time.monotonic()-begin<100 and not result.done():
-                    rclpy.spin_once(n,timeout_sec=.05);n.record(time.monotonic()-begin)
-                if result.done():
-                    response=result.result();status=response.status;error=getattr(response.result,"error_code",None);error_msg=getattr(response.result,"error_msg",None)
-                    reason="action_finished"
+            begin=time.monotonic()
+            deadline=begin+100.
+            for attempt in range(2):
+                goal.pose.header.stamp=n.get_clock().now().to_msg()
+                future=n.action.send_goal_async(goal,feedback_callback=n.feedback)
+                rclpy.spin_until_future_complete(n,future,timeout_sec=min(15.,max(0.,deadline-time.monotonic())))
+                handle=future.result() if future.done() else None
+                reason="goal_rejected"
+                status=None;error=None;error_msg=None
+                attempt_begin=time.monotonic()-begin
+                if handle is not None and handle.accepted:
+                    result=handle.get_result_async();reason="action_timeout"
+                    while time.monotonic()<deadline and not result.done():
+                        rclpy.spin_once(n,timeout_sec=.05);n.record(time.monotonic()-begin)
+                    if result.done():
+                        response=result.result();status=response.status
+                        error=getattr(response.result,"error_code",None);error_msg=getattr(response.result,"error_msg",None)
+                        reason="action_finished"
+                    else:
+                        handle.cancel_goal_async()
+                attempts.append(dict(attempt=attempt+1,start_s=attempt_begin,end_s=time.monotonic()-begin,
+                                     status=status,error=error,error_msg=error_msg,reason=reason))
+                if not retryable(status,error,attempt):
+                    break
+                # A terminal TF abort is eligible for one retry of the SAME goal.
+                # Wait for a sustained healthy scan stream and an available map TF.
+                # No injection timing or ground truth is used in this decision.
+                stable_since=None
+                retry_until=min(deadline,time.monotonic()+12.)
+                while time.monotonic()<retry_until:
+                    rclpy.spin_once(n,timeout_sec=.05)
+                    now=time.monotonic();n.record(now-begin)
+                    if n.healthy is True and n.last_scan is not None and now-n.last_scan<.35 and n.localization() is not None:
+                        if stable_since is None:stable_since=now
+                        if now-stable_since>=.8:break
+                    else:stable_since=None
                 else:
-                    handle.cancel_goal_async()
-                for _ in range(10):rclpy.spin_once(n,timeout_sec=.05)
+                    reason="retry_readiness_timeout";break
+                if not n.stack_active():
+                    reason="retry_stack_inactive";break
+            for _ in range(10):rclpy.spin_once(n,timeout_sec=.05)
         loc=n.localization()
         distance=math.dist(start,n.truth) if start is not None and n.truth is not None else None
         terminal=math.hypot(loc.translation.x-target[0],loc.translation.y-target[1]) if loc and target else None
@@ -93,7 +122,7 @@ def main():
         resumed=any(r["healthy"] is True for r in n.trace[next((i for i,r in enumerate(n.trace) if r["healthy"] is False),len(n.trace)):])
         cells=sum(v>=0 for v in n.map.data) if n.map else 0
         passed=(status==GoalStatus.STATUS_SUCCEEDED and distance is not None and 1.2<=distance<=2.1 and terminal is not None and terminal<=.23 and cells>100 and n.feedback_count>0 and (not a.inject or stale and resumed))
-        out=dict(passed=passed,reason=reason,status=status,error=error,error_msg=error_msg,truth_displacement_m=distance,map_goal_error_m=terminal,known_map_cells=cells,scan_count=n.scans,feedback_count=n.feedback_count,stale_seen=stale,resumed=resumed,trace=n.trace)
+        out=dict(passed=passed,reason=reason,status=status,error=error,error_msg=error_msg,truth_displacement_m=distance,map_goal_error_m=terminal,known_map_cells=cells,scan_count=n.scans,feedback_count=n.feedback_count,stale_seen=stale,resumed=resumed,attempts=attempts,trace=n.trace)
         a.output.write_text(json.dumps(out,indent=2)+"\n")
         if n.map:
             m=n.map; pixels=bytes(205 if v<0 else round(254*(1-v/100)) for y in range(m.info.height-1,-1,-1) for v in m.data[y*m.info.width:(y+1)*m.info.width])

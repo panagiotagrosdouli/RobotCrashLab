@@ -61,7 +61,7 @@ A custom two-wheel CrashBot SDF, native Gazebo physics, ROS 2 bridge, model-pose
 
 ## Native IMU dropout experiment
 
-A separate Gazebo sensor world, ROS 2 IMU relay, receipt-time watchdog and paired abort/recovery missions are now implemented. The controller does not know the fault schedule. [Experiment protocol](docs/IMU_DROPOUT.md) · [Native sensor workflow](https://github.com/panagiotagrosdouli/RobotCrashLab/actions/workflows/native-sensors.yml). Runtime acceptance is pending until CI confirms actual packet drops and motion.
+A separate Gazebo sensor world, ROS 2 IMU relay, receipt-time watchdog and paired abort/recovery missions are now implemented. The controller does not know the fault schedule. [Experiment protocol](docs/IMU_DROPOUT.md) · [Native sensor workflow](https://github.com/panagiotagrosdouli/RobotCrashLab/actions/workflows/native-sensors.yml). Both native policies subsequently passed mission and independent bag evidence gates (100 actual dropped messages per run). See [verified native results](docs/VERIFIED_NATIVE_RESULTS.md).
 
 The initial native command interruption recovery run passed with 1.248758 m Gazebo model displacement and 1.242874 m wheel odometry displacement. [Original run and trace](https://github.com/panagiotagrosdouli/RobotCrashLab/actions/runs/50025847435/artifacts/17101817487). This is separate from sensor-dropout validation.
 
@@ -80,3 +80,7 @@ Native sensor and navigation trials now write an independent acceptance receipt,
 ### Navigation commissioning evidence
 
 The first fault-mode Nav2 mission aborted (error 102, 0.598 m Gazebo displacement); its recording did not finalize. No successful full navigation is claimed. See [observed failure and corrective experiment](docs/NAVIGATION_COMMISSIONING_2026-12-17.md).
+
+### Verified native evidence update
+
+The clean Nav2 action succeeded (1.425 m actual displacement, 0.079 m terminal map error); its video finalization failed. The fault-mode action aborted, but its 8.9 s native Gazebo/RViz video was successfully decoded. Both full navigation jobs failed. [Results and artifacts](docs/VERIFIED_NATIVE_RESULTS.md). A bounded same-goal retry for transient TF abort is implemented separately and pending native validation.
