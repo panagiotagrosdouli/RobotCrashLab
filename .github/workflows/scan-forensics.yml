@@ -1,0 +1,32 @@
+name: Audit native recorded LiDAR ranges
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'robotcrashlab/scan_forensics.py'
+      - '.github/workflows/scan-forensics.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p test_scan_forensics.py -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-navigation-fault-odometry-only
+          run-id: 50034085670
+          github-token: ${{ github.token }}
+          path: /tmp/fault
+      - name: Decode original MCAP
+        run: python -m robotcrashlab.scan_forensics /tmp/fault/bag/bag_0.mcap --output results/scan-forensics/report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: original-scan-forensics
+          path: results/scan-forensics/

@@ -122,3 +122,7 @@ The new offline map audit compares the original successful and failed navigation
 ## Native SLAM ablation
 
 A four-arm clean/fault × scan-matching/odometry-only experiment now captures SLAM maps and global costmaps at mission transitions. The previous pause/resume trial successfully canceled and reissued the goal but still aborted at the planner. [Protocol and observed failure](docs/SLAM_ABLATION.md). No collision margins or mission acceptance thresholds are relaxed.
+
+## Raw LiDAR forensics
+
+Actual ROS bag decoding found a substantial change in raw LaserScan ranges during the failed odometry-only trial, before the relay resumed forwarding. [Measured evidence and reproducible audit](docs/SCAN_FORENSICS.md). Neither obstacle deletion nor a scan-matching-only fix is justified by these data.
