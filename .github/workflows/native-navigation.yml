@@ -1,0 +1,33 @@
+name: Live Gazebo SLAM Nav2 and RViz
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'gazebo/**'
+      - 'robotcrashlab/watchdog.py'
+      - '.github/workflows/native-navigation.yml'
+permissions:
+  contents: read
+jobs:
+  navigation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    container: ros:jazzy-ros-base
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [clean, fault]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install native simulation and navigation stack
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ros-jazzy-ros-gz ros-jazzy-navigation2 ros-jazzy-nav2-bringup ros-jazzy-slam-toolbox ros-jazzy-rviz2 ros-jazzy-rosbag2 xvfb xauth openbox wmctrl ffmpeg libgl1-mesa-dri mesa-vulkan-drivers
+      - name: Record actual simulator mission
+        shell: bash
+        run: xvfb-run -a -s '-screen 0 1600x900x24' bash gazebo/run_navigation.sh ${{ matrix.mode }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-navigation-${{ matrix.mode }}
+          path: results/navigation/

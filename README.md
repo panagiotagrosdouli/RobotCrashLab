@@ -64,3 +64,7 @@ A custom two-wheel CrashBot SDF, native Gazebo physics, ROS 2 bridge, model-pose
 A separate Gazebo sensor world, ROS 2 IMU relay, receipt-time watchdog and paired abort/recovery missions are now implemented. The controller does not know the fault schedule. [Experiment protocol](docs/IMU_DROPOUT.md) · [Native sensor workflow](https://github.com/panagiotagrosdouli/RobotCrashLab/actions/workflows/native-sensors.yml). Runtime acceptance is pending until CI confirms actual packet drops and motion.
 
 The initial native command interruption recovery run passed with 1.248758 m Gazebo model displacement and 1.242874 m wheel odometry displacement. [Original run and trace](https://github.com/panagiotagrosdouli/RobotCrashLab/actions/runs/50025847435/artifacts/17101817487). This is separate from sensor-dropout validation.
+
+## Live Gazebo + SLAM + Nav2 + RViz2
+
+Native LiDAR/IMU navigation world, live SLAM Toolbox, Nav2 action client, LiDAR fault relay and command gate, independent ground-truth evaluation, ROS bags and actual GUI recording are implemented. [Commissioning protocol](docs/NAVIGATION.md) · [Native navigation CI](https://github.com/panagiotagrosdouli/RobotCrashLab/actions/workflows/native-navigation.yml). Success is conditional on the actual workflow outcomes; no video or mission success is claimed before artifacts exist. [Research manuscript plan](paper/RESEARCH_PLAN.md).

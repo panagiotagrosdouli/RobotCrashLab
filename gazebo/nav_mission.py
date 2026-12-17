@@ -1,0 +1,96 @@
+"""Send a real NavigateToPose action and independently evaluate Gazebo motion."""
+import argparse
+import json
+import math
+import time
+from pathlib import Path
+import rclpy
+from rclpy.node import Node
+from rclpy.action import ActionClient
+from rclpy.qos import qos_profile_sensor_data, QoSProfile, DurabilityPolicy, ReliabilityPolicy
+from geometry_msgs.msg import PoseStamped
+from nav_msgs.msg import OccupancyGrid, Odometry
+from nav2_msgs.action import NavigateToPose
+from action_msgs.msg import GoalStatus
+from sensor_msgs.msg import LaserScan
+from tf2_msgs.msg import TFMessage
+from std_msgs.msg import Bool
+from tf2_ros import Buffer, TransformListener
+from rclpy.time import Time
+
+class Observer(Node):
+    def __init__(self):
+        super().__init__("crashlab_nav_mission",parameter_overrides=[rclpy.parameter.Parameter("use_sim_time",value=True)])
+        self.map=None;self.truth=None;self.odom=None;self.scans=0;self.healthy=None
+        self.trace=[];self.feedback_count=0;self.last_scan=None
+        self.buffer=Buffer();self.listener=TransformListener(self.buffer,self)
+        self.create_subscription(OccupancyGrid,"/map",self.on_map,QoSProfile(depth=1,durability=DurabilityPolicy.TRANSIENT_LOCAL,reliability=ReliabilityPolicy.RELIABLE))
+        self.create_subscription(Odometry,"/odom",self.on_odom,qos_profile_sensor_data)
+        self.create_subscription(LaserScan,"/scan",self.on_scan,qos_profile_sensor_data)
+        self.create_subscription(TFMessage,"/model/crashbot/pose",self.on_truth,qos_profile_sensor_data)
+        self.create_subscription(Bool,"/crashlab/lidar_healthy",self.on_health,10)
+        self.action=ActionClient(self,NavigateToPose,"/navigate_to_pose")
+    def on_map(self,m):self.map=m
+    def on_odom(self,m):
+        p=m.pose.pose.position;self.odom=(p.x,p.y)
+    def on_scan(self,m):self.scans+=1;self.last_scan=time.monotonic()
+    def on_truth(self,m):
+        for t in m.transforms:
+            if t.child_frame_id.split("::")[-1].split("/")[-1]=="crashbot":
+                p=t.transform.translation;self.truth=(p.x,p.y)
+    def on_health(self,m):self.healthy=m.data
+    def feedback(self,m):self.feedback_count+=1
+    def localization(self):
+        try:return self.buffer.lookup_transform("map","base_link",Time()).transform
+        except Exception:return None
+    def record(self,t):
+        loc=self.localization()
+        self.trace.append(dict(t=t,truth=self.truth,odom=self.odom,healthy=self.healthy,scans=self.scans,
+                               map_xy=[loc.translation.x,loc.translation.y] if loc else None))
+def main():
+    p=argparse.ArgumentParser();p.add_argument("--output",type=Path,required=True);p.add_argument("--inject",action="store_true");a=p.parse_args()
+    rclpy.init();n=Observer();reason="readiness_timeout";start=None;target=None;status=None;error=None;handle=None
+    try:
+        until=time.monotonic()+120
+        while time.monotonic()<until:
+            rclpy.spin_once(n,timeout_sec=.05)
+            if (n.map is not None and n.odom is not None and n.truth is not None and n.scans>=5 and
+                n.healthy is True and n.action.server_is_ready() and n.localization() is not None):
+                break
+        else:until=None
+        if until is not None:
+            loc=n.localization();start=n.truth
+            q=loc.rotation;yaw=math.atan2(2*(q.w*q.z+q.x*q.y),1-2*(q.y*q.y+q.z*q.z))
+            target=(loc.translation.x+1.6*math.cos(yaw),loc.translation.y+1.6*math.sin(yaw))
+            goal=NavigateToPose.Goal();goal.pose.header.frame_id="map";goal.pose.header.stamp=n.get_clock().now().to_msg()
+            goal.pose.pose.position.x=target[0];goal.pose.pose.position.y=target[1];goal.pose.pose.orientation=q
+            future=n.action.send_goal_async(goal,feedback_callback=n.feedback);rclpy.spin_until_future_complete(n,future,timeout_sec=15)
+            handle=future.result() if future.done() else None
+            reason="goal_rejected"
+            if handle is not None and handle.accepted:
+                result=handle.get_result_async();begin=time.monotonic();reason="action_timeout"
+                while time.monotonic()-begin<100 and not result.done():
+                    rclpy.spin_once(n,timeout_sec=.05);n.record(time.monotonic()-begin)
+                if result.done():
+                    response=result.result();status=response.status;error=getattr(response.result,"error_code",None)
+                    reason="action_finished"
+                else:
+                    handle.cancel_goal_async()
+                for _ in range(10):rclpy.spin_once(n,timeout_sec=.05)
+        loc=n.localization()
+        distance=math.dist(start,n.truth) if start is not None and n.truth is not None else None
+        terminal=math.hypot(loc.translation.x-target[0],loc.translation.y-target[1]) if loc and target else None
+        stale=any(r["healthy"] is False for r in n.trace)
+        resumed=any(r["healthy"] is True for r in n.trace[next((i for i,r in enumerate(n.trace) if r["healthy"] is False),len(n.trace)):])
+        cells=sum(v>=0 for v in n.map.data) if n.map else 0
+        passed=(status==GoalStatus.STATUS_SUCCEEDED and distance is not None and 1.2<=distance<=2.1 and terminal is not None and terminal<=.23 and cells>100 and n.feedback_count>0 and (not a.inject or stale and resumed))
+        out=dict(passed=passed,reason=reason,status=status,error=error,truth_displacement_m=distance,map_goal_error_m=terminal,known_map_cells=cells,scan_count=n.scans,feedback_count=n.feedback_count,stale_seen=stale,resumed=resumed,trace=n.trace)
+        a.output.write_text(json.dumps(out,indent=2)+"\n")
+        if n.map:
+            m=n.map; pixels=bytes(205 if v<0 else round(254*(1-v/100)) for y in range(m.info.height-1,-1,-1) for v in m.data[y*m.info.width:(y+1)*m.info.width])
+            a.output.with_name("map.pgm").write_bytes(f"P5\n{m.info.width} {m.info.height}\n255\n".encode()+pixels)
+            a.output.with_name("map.json").write_text(json.dumps(dict(width=m.info.width,height=m.info.height,resolution=m.info.resolution,origin=[m.info.origin.position.x,m.info.origin.position.y])))
+        print(json.dumps({k:v for k,v in out.items() if k!="trace"}))
+        if not passed:raise SystemExit(1)
+    finally:n.destroy_node();rclpy.shutdown()
+if __name__=="__main__":main()
