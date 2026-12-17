@@ -1,0 +1,14 @@
+{
+  "kind": "navigation",
+  "mode": "fault",
+  "passed": false,
+  "reason": "mission acceptance failed",
+  "sha256": {
+    "mission.json": "0d1edaec190ee68dbf30b3a659da2ef3d4c22313bf14cca662eb8faa05a0b777",
+    "gate.json": "6fb6075c0dfe5527524932f2c1fa25226960ebc2568eeb73438c0558988d7aca",
+    "mission.mp4": "f219c5542498521eb3f79d80bbe4956efb7e32d11d264e337e04dccc02876041",
+    "map.pgm": "b9d37c86ddcfaa82f0ba6f01fb5b0d24fd3fa3d105fb0c1d84ee3550d45ab508",
+    "report.html": "c3c8c28df13790f5b9f2256098f55d038c97862f713b6d7761c8232e2243001b",
+    "bag/metadata.yaml": "311f5b9abb8ceaab4115b5c446ba13a30bc1fab178a9866aec2b9f64be29b57e"
+  }
+}

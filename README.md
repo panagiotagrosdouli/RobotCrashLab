@@ -18,7 +18,9 @@ A genuine Gazebo Harmonic / RViz2 screen recording from the LiDAR-fault commissi
 
 [Download the original video and telemetry artifact](https://github.com/panagiotagrosdouli/RobotCrashLab/actions/runs/50028954297/artifacts/17104905322) · [Verified experimental results](docs/VERIFIED_NATIVE_RESULTS.md).
 
-The media publication workflow imports the verified recording into `docs/demo/` on the main branch.
+[![Actual Gazebo and RViz2 recording (failed LiDAR commissioning trial)](docs/demo/frame.png)](docs/demo/mission.mp4)
+
+**[Watch / download the original MP4](docs/demo/mission.mp4)** · [Telemetry dashboard](docs/demo/report.html) · [Mission JSON](docs/demo/mission.json) · [Evidence receipt](docs/demo/evidence_receipt.json) · [Checksums](docs/demo/SHA256SUMS)
 
 ## Research question
 
