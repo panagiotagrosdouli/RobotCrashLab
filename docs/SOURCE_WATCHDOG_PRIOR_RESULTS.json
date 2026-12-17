@@ -1,0 +1,33 @@
+{
+  "run_id": 50029901849,
+  "commit": "5f7551fc8ecc773a8bdcae0627b2a1df10894b7c",
+  "seeds_per_regime": 30,
+  "scope": "synthetic synchronized clocks, two original policies",
+  "regimes": {
+    "dropout": {
+      "receipt_detected": 30,
+      "source_detected": 30,
+      "receipt_enabled_fault_ticks_mean": 3,
+      "source_enabled_fault_ticks_mean": 1
+    },
+    "replay": {
+      "receipt_detected": 0,
+      "source_detected": 30,
+      "receipt_enabled_fault_ticks_mean": 40,
+      "source_enabled_fault_ticks_mean": 1
+    },
+    "delay": {
+      "receipt_detected": 0,
+      "source_detected": 30,
+      "receipt_enabled_fault_ticks_mean": 40,
+      "source_enabled_fault_ticks_mean": 1
+    },
+    "reordered": {
+      "receipt_detected": 0,
+      "source_detected": 0,
+      "receipt_enabled_fault_ticks_mean": 40,
+      "source_enabled_fault_ticks_mean": 40
+    }
+  },
+  "artifact_id": 17104237975
+}

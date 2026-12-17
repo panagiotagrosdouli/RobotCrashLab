@@ -1,5 +1,18 @@
 name: Native ROS 2 Gazebo physics
-on: [push, pull_request, workflow_dispatch]
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'gazebo/worlds/crashlab.sdf'
+      - 'gazebo/mission.py'
+      - 'gazebo/run_native.sh'
+      - '.github/workflows/native-gazebo.yml'
+  pull_request:
+    paths:
+      - 'gazebo/worlds/crashlab.sdf'
+      - 'gazebo/mission.py'
+      - 'gazebo/run_native.sh'
+      - '.github/workflows/native-gazebo.yml'
 permissions:
   contents: read
 jobs:

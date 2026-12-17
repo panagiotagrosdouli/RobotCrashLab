@@ -1,5 +1,28 @@
 name: Native IMU dropout recovery
-on: [push, pull_request, workflow_dispatch]
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'gazebo/worlds/sensor_lab.sdf'
+      - 'gazebo/mission.py'
+      - 'gazebo/imu_relay.py'
+      - 'gazebo/sensor_mission.py'
+      - 'gazebo/run_sensor.sh'
+      - 'gazebo/process.sh'
+      - 'gazebo/verify_evidence.py'
+      - 'robotcrashlab/watchdog.py'
+      - '.github/workflows/native-sensors.yml'
+  pull_request:
+    paths:
+      - 'gazebo/worlds/sensor_lab.sdf'
+      - 'gazebo/mission.py'
+      - 'gazebo/imu_relay.py'
+      - 'gazebo/sensor_mission.py'
+      - 'gazebo/run_sensor.sh'
+      - 'gazebo/process.sh'
+      - 'gazebo/verify_evidence.py'
+      - 'robotcrashlab/watchdog.py'
+      - '.github/workflows/native-sensors.yml'
 permissions:
   contents: read
 jobs:

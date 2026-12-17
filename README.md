@@ -92,3 +92,7 @@ The first fault-mode Nav2 mission aborted (error 102, 0.598 m Gazebo displacemen
 ### Verified native evidence update
 
 The clean Nav2 action succeeded (1.425 m actual displacement, 0.079 m terminal map error); its video finalization failed. The fault-mode action aborted, but its 8.9 s native Gazebo/RViz video was successfully decoded. Both full navigation jobs failed. [Results and artifacts](docs/VERIFIED_NATIVE_RESULTS.md). A bounded same-goal retry for transient TF abort is implemented separately and pending native validation.
+
+## Source timestamp integrity benchmark
+
+Compare receipt-only, permissive source-aware and strict invalid-arrival policies on reproducible synthetic timestamp faults. See [protocol and original results](docs/SOURCE_WATCHDOG.md) and [original executed benchmark](https://github.com/panagiotagrosdouli/RobotCrashLab/actions/runs/50029901849). The strict policy is a synthetic experiment, not yet deployed in native control. Native physics and IMU CI now use path filters to avoid unnecessary full simulator installs after unrelated changes.

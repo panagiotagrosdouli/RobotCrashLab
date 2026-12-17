@@ -10,6 +10,7 @@ class SourceWatchdog:
     timeout: float=0.35
     recovery_samples: int=3
     max_age: float=0.2
+    strict: bool=False
     last_source: float | None=None
     receipt: Watchdog=field(init=False)
 
@@ -18,8 +19,13 @@ class SourceWatchdog:
         self.receipt=Watchdog(self.timeout,self.recovery_samples)
 
     def observe(self,now,source):
-        if not math.isfinite(now) or not math.isfinite(source): return False
-        if source>now or now-source>self.max_age or (self.last_source is not None and source<=self.last_source):
+        if (not math.isfinite(now) or not math.isfinite(source) or source>now or
+                now-source>self.max_age or (self.last_source is not None and source<=self.last_source)):
+            # An invalid arrival can optionally latch the health gate closed.
+            # Do not advance the accepted source watermark on rejection.
+            if self.strict:
+                self.receipt.healthy=False
+                self.receipt.consecutive=0
             return False
         self.last_source=source
         self.receipt.observe(now)
@@ -53,9 +59,9 @@ def scenario(seed,kind,steps=160):
 def trial(seed,kind,steps=160):
     rows=scenario(seed,kind,steps)
     result={}
-    for policy in ("receipt","source"):
+    for policy in ("receipt","source","strict_source"):
         receipt=Watchdog()
-        source_guard=SourceWatchdog()
+        source_guard=SourceWatchdog(strict=policy=="strict_source")
         trace=[]
         accepted=0
         for now,source,fault in rows:
@@ -73,7 +79,9 @@ def trial(seed,kind,steps=160):
         result[policy]={"unsafe_enabled_ticks":sum(f and h for _,f,h,_ in trace),
                         "healthy_disabled_ticks":sum(not f and not h for _,f,h,_ in trace),
                         "detection_latency_s":detection,"recovery_latency_s":recovery,
-                        "fault_detected":detection is not None,"trace":trace}
+                        "fault_detected":detection is not None,
+                        "recovery_observed_after_detection":detection is not None and recovery is not None,
+                        "trace":trace}
     return result
 
 def benchmark(seeds=30,steps=160):
@@ -83,11 +91,11 @@ def benchmark(seeds=30,steps=160):
     summary={}
     for k in kinds:
         summary[k]={}
-        for p in ("receipt","source"):
+        for p in ("receipt","source","strict_source"):
             group=[r["metrics"][p] for r in rows if r["regime"]==k]
-            summary[k][p]={m:mean(r[m] for r in group) for m in ("unsafe_enabled_ticks","healthy_disabled_ticks","fault_detected")}
+            summary[k][p]={m:mean(r[m] for r in group) for m in ("unsafe_enabled_ticks","healthy_disabled_ticks","fault_detected","recovery_observed_after_detection")}
             for m in ("detection_latency_s","recovery_latency_s"):
-                observed=[r[m] for r in group if r[m] is not None]
+                observed=[r[m] for r in group if r[m] is not None and (m!="recovery_latency_s" or r["fault_detected"])]
                 summary[k][p][m]={"mean_detected":mean(observed) if observed else None,"observed":len(observed),"total":len(group)}
     return {"scope":"synthetic synchronized clocks, no ROS or hardware safety claim","rows":rows,"summary":summary}
 
