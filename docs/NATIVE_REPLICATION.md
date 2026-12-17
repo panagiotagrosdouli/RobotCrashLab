@@ -22,3 +22,5 @@ The original stabilized run 50047608318 had three complete passes and one readin
 These are repeated commissioning executions of the same small static world and fixed fault schedule, not independent randomized seeds or a population reliability estimate. One observed startup failure remains in the historical record. The two successful scan-matching fault runs and two successful odometry-only fault runs support feasibility, not general superiority or real-hardware safety. Sampled clearance audit is separate from direct contact evidence.
 
 The new recording with scan matching enabled is archived separately from the prior odometry-only video. Original MP4 SHA-256: `f871e956d2450f3794fa90a377d4afdb8994c3d41681247a61119bf52b9c396b`.
+
+The original scan-matching MP4 was independently decoded locally: 1600 × 900, duration 14.7 seconds, SHA-256 matches the evidence receipt. Initial publication attempt 50122009815 verified the receipt but failed because FFmpeg was absent on its runner; a dependency-install step has been added. This publication failure does not invalidate the original native mission.

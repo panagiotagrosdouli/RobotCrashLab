@@ -43,6 +43,7 @@ jobs:
               assert hashlib.sha256((p/name).read_bytes()).hexdigest()==digest,name
           assert hashlib.sha256((p/'mission.mp4').read_bytes()).hexdigest()=='f871e956d2450f3794fa90a377d4afdb8994c3d41681247a61119bf52b9c396b'
           PY
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg; fi
           ffmpeg -v error -xerror -i /tmp/recovery/mission.mp4 -f null -
           dst=docs/demo-scan-recovery
           mkdir -p "$dst"
