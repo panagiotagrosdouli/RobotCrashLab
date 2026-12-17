@@ -1,0 +1,611 @@
+{
+  "run": "https://github.com/panagiotagrosdouli/RobotCrashLab/actions/runs/50036687535",
+  "job": 154248029909,
+  "source": "observed completed GitHub Actions job summary; full data and provenance in workflow artifact",
+  "result": {
+    "scope": "real recorded sampling times; artificial clock offsets and drift; known correction is oracle sensitivity, not clock estimator",
+    "source_commit": "b45da3bc7ab623fdef6e01247021daebf7983f29",
+    "rows": [
+      {
+        "sequence": 1,
+        "input_sha256": "17a291e0fdd1f4ed284ca90025982deff3ed1a630a614795f2cf8f3b668ae0d2",
+        "offset_s": -0.05,
+        "drift_ppm": 0,
+        "uncorrected": {
+          "samples": 8875,
+          "rejected": 8875,
+          "disabled": 8875,
+          "rejection_rate": 1,
+          "disabled_rate": 1
+        },
+        "known_offset_corrected": {
+          "samples": 8875,
+          "rejected": 0,
+          "disabled": 2,
+          "rejection_rate": 0,
+          "disabled_rate": 0.00022535211267605634
+        }
+      },
+      {
+        "sequence": 1,
+        "input_sha256": "17a291e0fdd1f4ed284ca90025982deff3ed1a630a614795f2cf8f3b668ae0d2",
+        "offset_s": -0.05,
+        "drift_ppm": 100,
+        "uncorrected": {
+          "samples": 8875,
+          "rejected": 7000,
+          "disabled": 7002,
+          "rejection_rate": 0.7887323943661971,
+          "disabled_rate": 0.7889577464788733
+        },
+        "known_offset_corrected": {
+          "samples": 8875,
+          "rejected": 6874,
+          "disabled": 6876,
+          "rejection_rate": 0.7745352112676056,
+          "disabled_rate": 0.7747605633802817
+        }
+      },
+      {
+        "sequence": 1,
+        "input_sha256": "17a291e0fdd1f4ed284ca90025982deff3ed1a630a614795f2cf8f3b668ae0d2",
+        "offset_s": -0.02,
+        "drift_ppm": 0,
+        "uncorrected": {
+          "samples": 8875,
+          "rejected": 0,
+          "disabled": 2,
+          "rejection_rate": 0,
+          "disabled_rate": 0.00022535211267605634
+        },
+        "known_offset_corrected": {
+          "samples": 8875,
+          "rejected": 0,
+          "disabled": 2,
+          "rejection_rate": 0,
+          "disabled_rate": 0.00022535211267605634
+        }
+      },
+      {
+        "sequence": 1,
+        "input_sha256": "17a291e0fdd1f4ed284ca90025982deff3ed1a630a614795f2cf8f3b668ae0d2",
+        "offset_s": -0.02,
+        "drift_ppm": 100,
+        "uncorrected": {
+          "samples": 8875,
+          "rejected": 0,
+          "disabled": 2,
+          "rejection_rate": 0,
+          "disabled_rate": 0.00022535211267605634
+        },
+        "known_offset_corrected": {
+          "samples": 8875,
+          "rejected": 6874,
+          "disabled": 6876,
+          "rejection_rate": 0.7745352112676056,
+          "disabled_rate": 0.7747605633802817
+        }
+      },
+      {
+        "sequence": 1,
+        "input_sha256": "17a291e0fdd1f4ed284ca90025982deff3ed1a630a614795f2cf8f3b668ae0d2",
+        "offset_s": 0,
+        "drift_ppm": 0,
+        "uncorrected": {
+          "samples": 8875,
+          "rejected": 0,
+          "disabled": 2,
+          "rejection_rate": 0,
+          "disabled_rate": 0.00022535211267605634
+        },
+        "known_offset_corrected": {
+          "samples": 8875,
+          "rejected": 0,
+          "disabled": 2,
+          "rejection_rate": 0,
+          "disabled_rate": 0.00022535211267605634
+        }
+      },
+      {
+        "sequence": 1,
+        "input_sha256": "17a291e0fdd1f4ed284ca90025982deff3ed1a630a614795f2cf8f3b668ae0d2",
+        "offset_s": 0,
+        "drift_ppm": 100,
+        "uncorrected": {
+          "samples": 8875,
+          "rejected": 6874,
+          "disabled": 6876,
+          "rejection_rate": 0.7745352112676056,
+          "disabled_rate": 0.7747605633802817
+        },
+        "known_offset_corrected": {
+          "samples": 8875,
+          "rejected": 6874,
+          "disabled": 6876,
+          "rejection_rate": 0.7745352112676056,
+          "disabled_rate": 0.7747605633802817
+        }
+      },
+      {
+        "sequence": 1,
+        "input_sha256": "17a291e0fdd1f4ed284ca90025982deff3ed1a630a614795f2cf8f3b668ae0d2",
+        "offset_s": 0.02,
+        "drift_ppm": 0,
+        "uncorrected": {
+          "samples": 8875,
+          "rejected": 8875,
+          "disabled": 8875,
+          "rejection_rate": 1,
+          "disabled_rate": 1
+        },
+        "known_offset_corrected": {
+          "samples": 8875,
+          "rejected": 0,
+          "disabled": 2,
+          "rejection_rate": 0,
+          "disabled_rate": 0.00022535211267605634
+        }
+      },
+      {
+        "sequence": 1,
+        "input_sha256": "17a291e0fdd1f4ed284ca90025982deff3ed1a630a614795f2cf8f3b668ae0d2",
+        "offset_s": 0.02,
+        "drift_ppm": 100,
+        "uncorrected": {
+          "samples": 8875,
+          "rejected": 8875,
+          "disabled": 8875,
+          "rejection_rate": 1,
+          "disabled_rate": 1
+        },
+        "known_offset_corrected": {
+          "samples": 8875,
+          "rejected": 6874,
+          "disabled": 6876,
+          "rejection_rate": 0.7745352112676056,
+          "disabled_rate": 0.7747605633802817
+        }
+      },
+      {
+        "sequence": 1,
+        "input_sha256": "17a291e0fdd1f4ed284ca90025982deff3ed1a630a614795f2cf8f3b668ae0d2",
+        "offset_s": 0.05,
+        "drift_ppm": 0,
+        "uncorrected": {
+          "samples": 8875,
+          "rejected": 8875,
+          "disabled": 8875,
+          "rejection_rate": 1,
+          "disabled_rate": 1
+        },
+        "known_offset_corrected": {
+          "samples": 8875,
+          "rejected": 0,
+          "disabled": 2,
+          "rejection_rate": 0,
+          "disabled_rate": 0.00022535211267605634
+        }
+      },
+      {
+        "sequence": 1,
+        "input_sha256": "17a291e0fdd1f4ed284ca90025982deff3ed1a630a614795f2cf8f3b668ae0d2",
+        "offset_s": 0.05,
+        "drift_ppm": 100,
+        "uncorrected": {
+          "samples": 8875,
+          "rejected": 8875,
+          "disabled": 8875,
+          "rejection_rate": 1,
+          "disabled_rate": 1
+        },
+        "known_offset_corrected": {
+          "samples": 8875,
+          "rejected": 6874,
+          "disabled": 6876,
+          "rejection_rate": 0.7745352112676056,
+          "disabled_rate": 0.7747605633802817
+        }
+      },
+      {
+        "sequence": 2,
+        "input_sha256": "566362a68d0d5bbcfe07791f24532be2c32c3723e11bd0a301e204ef0f63f219",
+        "offset_s": -0.05,
+        "drift_ppm": 0,
+        "uncorrected": {
+          "samples": 9105,
+          "rejected": 9105,
+          "disabled": 9105,
+          "rejection_rate": 1,
+          "disabled_rate": 1
+        },
+        "known_offset_corrected": {
+          "samples": 9105,
+          "rejected": 0,
+          "disabled": 2,
+          "rejection_rate": 0,
+          "disabled_rate": 0.00021965952773201537
+        }
+      },
+      {
+        "sequence": 2,
+        "input_sha256": "566362a68d0d5bbcfe07791f24532be2c32c3723e11bd0a301e204ef0f63f219",
+        "offset_s": -0.05,
+        "drift_ppm": 100,
+        "uncorrected": {
+          "samples": 9105,
+          "rejected": 7000,
+          "disabled": 7002,
+          "rejection_rate": 0.7688083470620538,
+          "disabled_rate": 0.7690280065897859
+        },
+        "known_offset_corrected": {
+          "samples": 9105,
+          "rejected": 7104,
+          "disabled": 7106,
+          "rejection_rate": 0.7802306425041187,
+          "disabled_rate": 0.7804503020318506
+        }
+      },
+      {
+        "sequence": 2,
+        "input_sha256": "566362a68d0d5bbcfe07791f24532be2c32c3723e11bd0a301e204ef0f63f219",
+        "offset_s": -0.02,
+        "drift_ppm": 0,
+        "uncorrected": {
+          "samples": 9105,
+          "rejected": 0,
+          "disabled": 2,
+          "rejection_rate": 0,
+          "disabled_rate": 0.00021965952773201537
+        },
+        "known_offset_corrected": {
+          "samples": 9105,
+          "rejected": 0,
+          "disabled": 2,
+          "rejection_rate": 0,
+          "disabled_rate": 0.00021965952773201537
+        }
+      },
+      {
+        "sequence": 2,
+        "input_sha256": "566362a68d0d5bbcfe07791f24532be2c32c3723e11bd0a301e204ef0f63f219",
+        "offset_s": -0.02,
+        "drift_ppm": 100,
+        "uncorrected": {
+          "samples": 9105,
+          "rejected": 0,
+          "disabled": 2,
+          "rejection_rate": 0,
+          "disabled_rate": 0.00021965952773201537
+        },
+        "known_offset_corrected": {
+          "samples": 9105,
+          "rejected": 7104,
+          "disabled": 7106,
+          "rejection_rate": 0.7802306425041187,
+          "disabled_rate": 0.7804503020318506
+        }
+      },
+      {
+        "sequence": 2,
+        "input_sha256": "566362a68d0d5bbcfe07791f24532be2c32c3723e11bd0a301e204ef0f63f219",
+        "offset_s": 0,
+        "drift_ppm": 0,
+        "uncorrected": {
+          "samples": 9105,
+          "rejected": 0,
+          "disabled": 2,
+          "rejection_rate": 0,
+          "disabled_rate": 0.00021965952773201537
+        },
+        "known_offset_corrected": {
+          "samples": 9105,
+          "rejected": 0,
+          "disabled": 2,
+          "rejection_rate": 0,
+          "disabled_rate": 0.00021965952773201537
+        }
+      },
+      {
+        "sequence": 2,
+        "input_sha256": "566362a68d0d5bbcfe07791f24532be2c32c3723e11bd0a301e204ef0f63f219",
+        "offset_s": 0,
+        "drift_ppm": 100,
+        "uncorrected": {
+          "samples": 9105,
+          "rejected": 7104,
+          "disabled": 7106,
+          "rejection_rate": 0.7802306425041187,
+          "disabled_rate": 0.7804503020318506
+        },
+        "known_offset_corrected": {
+          "samples": 9105,
+          "rejected": 7104,
+          "disabled": 7106,
+          "rejection_rate": 0.7802306425041187,
+          "disabled_rate": 0.7804503020318506
+        }
+      },
+      {
+        "sequence": 2,
+        "input_sha256": "566362a68d0d5bbcfe07791f24532be2c32c3723e11bd0a301e204ef0f63f219",
+        "offset_s": 0.02,
+        "drift_ppm": 0,
+        "uncorrected": {
+          "samples": 9105,
+          "rejected": 9105,
+          "disabled": 9105,
+          "rejection_rate": 1,
+          "disabled_rate": 1
+        },
+        "known_offset_corrected": {
+          "samples": 9105,
+          "rejected": 0,
+          "disabled": 2,
+          "rejection_rate": 0,
+          "disabled_rate": 0.00021965952773201537
+        }
+      },
+      {
+        "sequence": 2,
+        "input_sha256": "566362a68d0d5bbcfe07791f24532be2c32c3723e11bd0a301e204ef0f63f219",
+        "offset_s": 0.02,
+        "drift_ppm": 100,
+        "uncorrected": {
+          "samples": 9105,
+          "rejected": 9105,
+          "disabled": 9105,
+          "rejection_rate": 1,
+          "disabled_rate": 1
+        },
+        "known_offset_corrected": {
+          "samples": 9105,
+          "rejected": 7104,
+          "disabled": 7106,
+          "rejection_rate": 0.7802306425041187,
+          "disabled_rate": 0.7804503020318506
+        }
+      },
+      {
+        "sequence": 2,
+        "input_sha256": "566362a68d0d5bbcfe07791f24532be2c32c3723e11bd0a301e204ef0f63f219",
+        "offset_s": 0.05,
+        "drift_ppm": 0,
+        "uncorrected": {
+          "samples": 9105,
+          "rejected": 9105,
+          "disabled": 9105,
+          "rejection_rate": 1,
+          "disabled_rate": 1
+        },
+        "known_offset_corrected": {
+          "samples": 9105,
+          "rejected": 0,
+          "disabled": 2,
+          "rejection_rate": 0,
+          "disabled_rate": 0.00021965952773201537
+        }
+      },
+      {
+        "sequence": 2,
+        "input_sha256": "566362a68d0d5bbcfe07791f24532be2c32c3723e11bd0a301e204ef0f63f219",
+        "offset_s": 0.05,
+        "drift_ppm": 100,
+        "uncorrected": {
+          "samples": 9105,
+          "rejected": 9105,
+          "disabled": 9105,
+          "rejection_rate": 1,
+          "disabled_rate": 1
+        },
+        "known_offset_corrected": {
+          "samples": 9105,
+          "rejected": 7104,
+          "disabled": 7106,
+          "rejection_rate": 0.7802306425041187,
+          "disabled_rate": 0.7804503020318506
+        }
+      },
+      {
+        "sequence": 3,
+        "input_sha256": "061ee5a2d6a220b272e390631b739874dffbf64b4604fd777cb7a2270ad87458",
+        "offset_s": -0.05,
+        "drift_ppm": 0,
+        "uncorrected": {
+          "samples": 9404,
+          "rejected": 9404,
+          "disabled": 9404,
+          "rejection_rate": 1,
+          "disabled_rate": 1
+        },
+        "known_offset_corrected": {
+          "samples": 9404,
+          "rejected": 0,
+          "disabled": 2,
+          "rejection_rate": 0,
+          "disabled_rate": 0.0002126754572522331
+        }
+      },
+      {
+        "sequence": 3,
+        "input_sha256": "061ee5a2d6a220b272e390631b739874dffbf64b4604fd777cb7a2270ad87458",
+        "offset_s": -0.05,
+        "drift_ppm": 100,
+        "uncorrected": {
+          "samples": 9404,
+          "rejected": 7000,
+          "disabled": 7002,
+          "rejection_rate": 0.7443641003828159,
+          "disabled_rate": 0.7445767758400681
+        },
+        "known_offset_corrected": {
+          "samples": 9404,
+          "rejected": 7403,
+          "disabled": 7405,
+          "rejection_rate": 0.7872182050191407,
+          "disabled_rate": 0.787430880476393
+        }
+      },
+      {
+        "sequence": 3,
+        "input_sha256": "061ee5a2d6a220b272e390631b739874dffbf64b4604fd777cb7a2270ad87458",
+        "offset_s": -0.02,
+        "drift_ppm": 0,
+        "uncorrected": {
+          "samples": 9404,
+          "rejected": 0,
+          "disabled": 2,
+          "rejection_rate": 0,
+          "disabled_rate": 0.0002126754572522331
+        },
+        "known_offset_corrected": {
+          "samples": 9404,
+          "rejected": 0,
+          "disabled": 2,
+          "rejection_rate": 0,
+          "disabled_rate": 0.0002126754572522331
+        }
+      },
+      {
+        "sequence": 3,
+        "input_sha256": "061ee5a2d6a220b272e390631b739874dffbf64b4604fd777cb7a2270ad87458",
+        "offset_s": -0.02,
+        "drift_ppm": 100,
+        "uncorrected": {
+          "samples": 9404,
+          "rejected": 0,
+          "disabled": 2,
+          "rejection_rate": 0,
+          "disabled_rate": 0.0002126754572522331
+        },
+        "known_offset_corrected": {
+          "samples": 9404,
+          "rejected": 7403,
+          "disabled": 7405,
+          "rejection_rate": 0.7872182050191407,
+          "disabled_rate": 0.787430880476393
+        }
+      },
+      {
+        "sequence": 3,
+        "input_sha256": "061ee5a2d6a220b272e390631b739874dffbf64b4604fd777cb7a2270ad87458",
+        "offset_s": 0,
+        "drift_ppm": 0,
+        "uncorrected": {
+          "samples": 9404,
+          "rejected": 0,
+          "disabled": 2,
+          "rejection_rate": 0,
+          "disabled_rate": 0.0002126754572522331
+        },
+        "known_offset_corrected": {
+          "samples": 9404,
+          "rejected": 0,
+          "disabled": 2,
+          "rejection_rate": 0,
+          "disabled_rate": 0.0002126754572522331
+        }
+      },
+      {
+        "sequence": 3,
+        "input_sha256": "061ee5a2d6a220b272e390631b739874dffbf64b4604fd777cb7a2270ad87458",
+        "offset_s": 0,
+        "drift_ppm": 100,
+        "uncorrected": {
+          "samples": 9404,
+          "rejected": 7403,
+          "disabled": 7405,
+          "rejection_rate": 0.7872182050191407,
+          "disabled_rate": 0.787430880476393
+        },
+        "known_offset_corrected": {
+          "samples": 9404,
+          "rejected": 7403,
+          "disabled": 7405,
+          "rejection_rate": 0.7872182050191407,
+          "disabled_rate": 0.787430880476393
+        }
+      },
+      {
+        "sequence": 3,
+        "input_sha256": "061ee5a2d6a220b272e390631b739874dffbf64b4604fd777cb7a2270ad87458",
+        "offset_s": 0.02,
+        "drift_ppm": 0,
+        "uncorrected": {
+          "samples": 9404,
+          "rejected": 9404,
+          "disabled": 9404,
+          "rejection_rate": 1,
+          "disabled_rate": 1
+        },
+        "known_offset_corrected": {
+          "samples": 9404,
+          "rejected": 0,
+          "disabled": 2,
+          "rejection_rate": 0,
+          "disabled_rate": 0.0002126754572522331
+        }
+      },
+      {
+        "sequence": 3,
+        "input_sha256": "061ee5a2d6a220b272e390631b739874dffbf64b4604fd777cb7a2270ad87458",
+        "offset_s": 0.02,
+        "drift_ppm": 100,
+        "uncorrected": {
+          "samples": 9404,
+          "rejected": 9404,
+          "disabled": 9404,
+          "rejection_rate": 1,
+          "disabled_rate": 1
+        },
+        "known_offset_corrected": {
+          "samples": 9404,
+          "rejected": 7403,
+          "disabled": 7405,
+          "rejection_rate": 0.7872182050191407,
+          "disabled_rate": 0.787430880476393
+        }
+      },
+      {
+        "sequence": 3,
+        "input_sha256": "061ee5a2d6a220b272e390631b739874dffbf64b4604fd777cb7a2270ad87458",
+        "offset_s": 0.05,
+        "drift_ppm": 0,
+        "uncorrected": {
+          "samples": 9404,
+          "rejected": 9404,
+          "disabled": 9404,
+          "rejection_rate": 1,
+          "disabled_rate": 1
+        },
+        "known_offset_corrected": {
+          "samples": 9404,
+          "rejected": 0,
+          "disabled": 2,
+          "rejection_rate": 0,
+          "disabled_rate": 0.0002126754572522331
+        }
+      },
+      {
+        "sequence": 3,
+        "input_sha256": "061ee5a2d6a220b272e390631b739874dffbf64b4604fd777cb7a2270ad87458",
+        "offset_s": 0.05,
+        "drift_ppm": 100,
+        "uncorrected": {
+          "samples": 9404,
+          "rejected": 9404,
+          "disabled": 9404,
+          "rejection_rate": 1,
+          "disabled_rate": 1
+        },
+        "known_offset_corrected": {
+          "samples": 9404,
+          "rejected": 7403,
+          "disabled": 7405,
+          "rejection_rate": 0.7872182050191407,
+          "disabled_rate": 0.787430880476393
+        }
+      }
+    ]
+  }
+}
