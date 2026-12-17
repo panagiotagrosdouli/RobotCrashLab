@@ -1,0 +1,23 @@
+
+Files:             bag_0.mcap
+Bag size:          1.9 MiB
+Storage id:        mcap
+ROS Distro:        jazzy
+Duration:          12.839589267s
+Start:             Dec 17 2026 10:23:46.805340093 (1797503026.805340093)
+End:               Dec 17 2026 10:23:59.644929360 (1797503039.644929360)
+Messages:          9059
+Topic information: Topic: /clock | Type: rosgraph_msgs/msg/Clock | Count: 5907 | Serialization Format: cdr
+                   Topic: /cmd_vel | Type: geometry_msgs/msg/Twist | Count: 156 | Serialization Format: cdr
+                   Topic: /crashlab/cmd_vel | Type: geometry_msgs/msg/Twist | Count: 247 | Serialization Format: cdr
+                   Topic: /crashlab/imu_raw | Type: sensor_msgs/msg/Imu | Count: 590 | Serialization Format: cdr
+                   Topic: /crashlab/lidar_healthy | Type: std_msgs/msg/Bool | Count: 246 | Serialization Format: cdr
+                   Topic: /crashlab/scan_raw | Type: sensor_msgs/msg/LaserScan | Count: 118 | Serialization Format: cdr
+                   Topic: /map | Type: nav_msgs/msg/OccupancyGrid | Count: 13 | Serialization Format: cdr
+                   Topic: /model/crashbot/pose | Type: tf2_msgs/msg/TFMessage | Count: 347 | Serialization Format: cdr
+                   Topic: /odom | Type: nav_msgs/msg/Odometry | Count: 347 | Serialization Format: cdr
+                   Topic: /scan | Type: sensor_msgs/msg/LaserScan | Count: 118 | Serialization Format: cdr
+                   Topic: /tf | Type: tf2_msgs/msg/TFMessage | Count: 969 | Serialization Format: cdr
+                   Topic: /tf_static | Type: tf2_msgs/msg/TFMessage | Count: 1 | Serialization Format: cdr
+Service:           0
+Service information: 
