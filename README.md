@@ -1,5 +1,12 @@
 # RobotCrashLab — Robotics Failure & Recovery Benchmark
 
+## Successful stabilized LiDAR recovery — native Gazebo
+
+[![Actual stabilized LiDAR fault recovery](docs/demo-stable-recovery/frame.png)](docs/demo-stable-recovery/mission.mp4)
+
+[Watch native fault-recovery MP4](docs/demo-stable-recovery/mission.mp4) · [Four-arm results](docs/STABLE_NATIVE_RESULTS.md) · [Original CI](https://github.com/panagiotagrosdouli/RobotCrashLab/actions/runs/50047608318). The stable odometry-only arm recovered after 20 dropped LiDAR messages and passed Nav2 and evidence acceptance. The fault scan-matching arm failed readiness; three of four arms passed. Not general hardware validation.
+
+
 [![RobotCrashLab — live Gazebo and RViz2 autonomous navigation](docs/demo-clean/demo.gif)](docs/demo-clean/mission.mp4)
 
 **Real simulation:** ROS 2 Jazzy · Gazebo Harmonic · live SLAM Toolbox · Nav2 · RViz2
