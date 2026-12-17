@@ -9,6 +9,14 @@ export XDG_RUNTIME_DIR="$(mktemp -d)"
 chmod 700 "$XDG_RUNTIME_DIR"
 out="$PWD/results/navigation"; mkdir -p "$out"
 mode="${1:-fault}"
+variant="${2:-scan_matching}"
+[[ "$variant" == scan_matching || "$variant" == odometry_only ]]
+cp gazebo/slam.yaml "$out/slam.yaml"
+if [[ "$variant" == odometry_only ]]; then
+  sed -i 's/use_scan_matching: true/use_scan_matching: false/' "$out/slam.yaml"
+  grep -q 'use_scan_matching: false' "$out/slam.yaml"
+fi
+printf '%s\n' "$variant" > "$out/slam_variant.txt"
 [[ "$mode" == clean || "$mode" == fault ]]
 pids=(); recorder=""; bag=""; gate=""; finalize_rc=0
 stop(){
@@ -31,7 +39,7 @@ launch static_tf ros2 run tf2_ros static_transform_publisher --x 0 --y 0 --z .22
 flags=(); [[ "$mode" == fault ]] && flags+=(--inject)
 interruptible python3 gazebo/nav_gate.py "${flags[@]}" --output "$out/gate.json" >"$out/gate.log" 2>&1 & gate=$!
 python3 gazebo/nav_config.py "$out/nav2.yaml"
-launch slam ros2 launch slam_toolbox online_async_launch.py use_sim_time:=true slam_params_file:="$PWD/gazebo/slam.yaml"
+launch slam ros2 launch slam_toolbox online_async_launch.py use_sim_time:=true slam_params_file:="$out/slam.yaml"
 launch nav2 ros2 launch nav2_bringup navigation_launch.py use_sim_time:=true autostart:=true use_composition:=False params_file:="$out/nav2.yaml"
 launch rviz rviz2 -d gazebo/navigation.rviz --ros-args -p use_sim_time:=true
 for i in $(seq 1 60); do
@@ -46,9 +54,9 @@ for win in "$rviz" "$gz"; do wmctrl -i -r "$win" -b remove,maximized_vert,maximi
 wmctrl -i -r "$gz" -e 0,0,0,790,850
 wmctrl -i -r "$rviz" -e 0,800,0,790,850
 interruptible ffmpeg -nostdin -hide_banner -loglevel warning -y -f x11grab -framerate 10 -video_size 1600x900 -i "$DISPLAY" -c:v libx264 -preset ultrafast -crf 24 -threads 2 -pix_fmt yuv420p "$out/capture.mkv" >"$out/ffmpeg.log" 2>&1 & recorder=$!
-interruptible ros2 bag record -o "$out/bag" /clock /crashlab/scan_raw /scan /crashlab/imu_raw /odom /map /tf /tf_static /cmd_vel /crashlab/cmd_vel /model/crashbot/pose /crashlab/lidar_healthy >"$out/bag.log" 2>&1 & bag=$!
+interruptible ros2 bag record -o "$out/bag" /clock /crashlab/scan_raw /scan /crashlab/imu_raw /odom /map /tf /tf_static /cmd_vel /crashlab/cmd_vel /model/crashbot/pose /crashlab/lidar_healthy /global_costmap/costmap /local_costmap/costmap /global_costmap/costmap_updates /plan >"$out/bag.log" 2>&1 & bag=$!
 rc=0
-timeout 250 python3 gazebo/nav_mission.py "${flags[@]}" --output "$out/mission.json" || rc=$?
+timeout 250 python3 gazebo/nav_mission.py "${flags[@]}" --output "$out/mission.json" --slam-variant "$variant" || rc=$?
 sleep 2
 stop; trap - EXIT
 if [[ "$finalize_rc" != 0 ]]; then rc=1; fi

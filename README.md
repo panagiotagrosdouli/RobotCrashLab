@@ -118,3 +118,7 @@ Compare receipt-only, permissive source-aware and strict invalid-arrival policie
 ## SLAM map connectivity diagnosis
 
 The new offline map audit compares the original successful and failed navigation maps without changing occupied cells or weakening collision margins. [Diagnosis and reproducibility protocol](docs/MAP_CONNECTIVITY_DIAGNOSIS.md).
+
+## Native SLAM ablation
+
+A four-arm clean/fault × scan-matching/odometry-only experiment now captures SLAM maps and global costmaps at mission transitions. The previous pause/resume trial successfully canceled and reissued the goal but still aborted at the planner. [Protocol and observed failure](docs/SLAM_ABLATION.md). No collision margins or mission acceptance thresholds are relaxed.

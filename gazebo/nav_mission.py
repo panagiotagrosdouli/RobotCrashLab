@@ -19,12 +19,15 @@ from std_msgs.msg import Bool
 from tf2_ros import Buffer, TransformListener
 from rclpy.time import Time
 from robotcrashlab.nav_retry import retryable, can_resume, should_pause
+from robotcrashlab.map_diagnostics import cell_at, evaluate
 
 class Observer(Node):
     def __init__(self):
         super().__init__("crashlab_nav_mission",parameter_overrides=[rclpy.parameter.Parameter("use_sim_time",value=True)])
         self.map=None;self.truth=None;self.odom=None;self.scans=0;self.healthy=None
         self.trace=[];self.feedback_count=0;self.last_scan=None
+        self.costmap=None;self.snapshots=[]
+        self.create_subscription(OccupancyGrid,"/global_costmap/costmap",self.on_costmap,10)
         self.buffer=Buffer();self.listener=TransformListener(self.buffer,self)
         self.create_subscription(OccupancyGrid,"/map",self.on_map,QoSProfile(depth=1,durability=DurabilityPolicy.TRANSIENT_LOCAL,reliability=ReliabilityPolicy.RELIABLE))
         self.create_subscription(Odometry,"/odom",self.on_odom,qos_profile_sensor_data)
@@ -41,6 +44,19 @@ class Observer(Node):
             if not future.done() or future.result() is None or future.result().current_state.label!="active":return False
         return True
     def on_map(self,m):self.map=m
+    def on_costmap(self,m):self.costmap=m
+    def snapshot(self,label,folder,target,t):
+        loc=self.localization()
+        entry=dict(label=label,t=t,target_map_xy=target,pose_map_xy=[loc.translation.x,loc.translation.y] if loc else None)
+        folder.mkdir(parents=True,exist_ok=True)
+        for kind,msg in (("slam",self.map),("global_costmap",self.costmap)):
+            if msg is None:continue
+            meta=dict(width=msg.info.width,height=msg.info.height,resolution=msg.info.resolution,origin=[msg.info.origin.position.x,msg.info.origin.position.y],frame=msg.header.frame_id,stamp_sec=msg.header.stamp.sec,stamp_nanosec=msg.header.stamp.nanosec,origin_orientation=[msg.info.origin.orientation.x,msg.info.origin.orientation.y,msg.info.origin.orientation.z,msg.info.origin.orientation.w])
+            (folder/f"{label}_{kind}.json").write_text(json.dumps(dict(metadata=meta,occupancy=list(msg.data))))
+            if kind=="slam" and loc and meta["frame"]=="map" and abs(meta["origin_orientation"][2])<1e-6 and abs(abs(meta["origin_orientation"][3])-1)<1e-6:
+                grid=[[205 if v<0 else round(254*(1-v/100)) for v in msg.data[y*msg.info.width:(y+1)*msg.info.width]] for y in range(msg.info.height)]
+                entry["connectivity"]=evaluate(grid,meta["resolution"],cell_at(entry["pose_map_xy"],meta),cell_at(target,meta),.23)
+        self.snapshots.append(entry)
     def on_odom(self,m):
         p=m.pose.pose.position;self.odom=(p.x,p.y)
     def on_scan(self,m):self.scans+=1;self.last_scan=time.monotonic()
@@ -58,7 +74,7 @@ class Observer(Node):
         self.trace.append(dict(t=t,truth=self.truth,odom=self.odom,healthy=self.healthy,scans=self.scans,
                                map_xy=[loc.translation.x,loc.translation.y] if loc else None))
 def main():
-    p=argparse.ArgumentParser();p.add_argument("--output",type=Path,required=True);p.add_argument("--inject",action="store_true");a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument("--output",type=Path,required=True);p.add_argument("--inject",action="store_true");p.add_argument("--slam-variant",choices=["scan_matching","odometry_only"],default="scan_matching");a=p.parse_args()
     rclpy.init();n=Observer();reason="readiness_timeout";start=None;target=None;status=None;error=None;error_msg=None;handle=None;attempts=[]
     try:
         until=time.monotonic()+120
@@ -76,6 +92,8 @@ def main():
             goal.pose.pose.position.x=target[0];goal.pose.pose.position.y=target[1];goal.pose.pose.orientation=q
             begin=time.monotonic()
             deadline=begin+100.
+            snapshot_dir=a.output.parent/"map_snapshots"
+            n.snapshot("before_goal",snapshot_dir,target,0.)
             for attempt in range(2):
                 goal.pose.header.stamp=n.get_clock().now().to_msg()
                 future=n.action.send_goal_async(goal,feedback_callback=n.feedback)
@@ -91,6 +109,7 @@ def main():
                         rclpy.spin_once(n,timeout_sec=.05);n.record(time.monotonic()-begin)
                         if not result.done() and should_pause(n.healthy,attempt,pause_requested):
                             pause_requested=True
+                            n.snapshot("stale_detected",snapshot_dir,target,time.monotonic()-begin)
                             cancel_request=handle.cancel_goal_async()
                             cancel_deadline=min(deadline,time.monotonic()+8.)
                         if cancel_request is not None and cancel_request.done():
@@ -128,7 +147,9 @@ def main():
                     reason="retry_readiness_timeout";break
                 if not n.stack_active():
                     reason="retry_stack_inactive";break
+                n.snapshot("before_retry",snapshot_dir,target,time.monotonic()-begin)
             for _ in range(10):rclpy.spin_once(n,timeout_sec=.05)
+            n.snapshot("terminal",snapshot_dir,target,time.monotonic()-begin)
         loc=n.localization()
         distance=math.dist(start,n.truth) if start is not None and n.truth is not None else None
         terminal=math.hypot(loc.translation.x-target[0],loc.translation.y-target[1]) if loc and target else None
@@ -136,7 +157,7 @@ def main():
         resumed=any(r["healthy"] is True for r in n.trace[next((i for i,r in enumerate(n.trace) if r["healthy"] is False),len(n.trace)):])
         cells=sum(v>=0 for v in n.map.data) if n.map else 0
         passed=(status==GoalStatus.STATUS_SUCCEEDED and distance is not None and 1.2<=distance<=2.1 and terminal is not None and terminal<=.23 and cells>100 and n.feedback_count>0 and (not a.inject or stale and resumed))
-        out=dict(passed=passed,reason=reason,status=status,error=error,error_msg=error_msg,truth_displacement_m=distance,map_goal_error_m=terminal,known_map_cells=cells,scan_count=n.scans,feedback_count=n.feedback_count,stale_seen=stale,resumed=resumed,attempts=attempts,target_map_xy=target,trace=n.trace)
+        out=dict(passed=passed,reason=reason,status=status,error=error,error_msg=error_msg,truth_displacement_m=distance,map_goal_error_m=terminal,known_map_cells=cells,scan_count=n.scans,feedback_count=n.feedback_count,stale_seen=stale,resumed=resumed,attempts=attempts,target_map_xy=target,slam_variant=a.slam_variant,map_snapshots=n.snapshots,trace=n.trace)
         a.output.write_text(json.dumps(out,indent=2)+"\n")
         if n.map:
             m=n.map; pixels=bytes(205 if v<0 else round(254*(1-v/100)) for y in range(m.info.height-1,-1,-1) for v in m.data[y*m.info.width:(y+1)*m.info.width])

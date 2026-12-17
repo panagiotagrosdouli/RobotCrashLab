@@ -16,7 +16,19 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [clean, fault]
+        include:
+          - mode: clean
+            slam: scan_matching
+            artifact: native-navigation-clean
+          - mode: fault
+            slam: scan_matching
+            artifact: native-navigation-fault
+          - mode: clean
+            slam: odometry_only
+            artifact: native-navigation-clean-odometry-only
+          - mode: fault
+            slam: odometry_only
+            artifact: native-navigation-fault-odometry-only
     steps:
       - uses: actions/checkout@v4
       - name: Install native simulation and navigation stack
@@ -25,9 +37,9 @@ jobs:
           apt-get install -y --no-install-recommends ros-jazzy-ros-gz ros-jazzy-navigation2 ros-jazzy-nav2-bringup ros-jazzy-slam-toolbox ros-jazzy-rviz2 ros-jazzy-rosbag2 xvfb xauth openbox wmctrl ffmpeg libgl1-mesa-dri mesa-vulkan-drivers
       - name: Record actual simulator mission
         shell: bash
-        run: xvfb-run -a -s '-screen 0 1600x900x24' bash gazebo/run_navigation.sh ${{ matrix.mode }}
+        run: xvfb-run -a -s '-screen 0 1600x900x24' bash gazebo/run_navigation.sh ${{ matrix.mode }} ${{ matrix.slam }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: native-navigation-${{ matrix.mode }}
+          name: ${{ matrix.artifact }}
           path: results/navigation/
