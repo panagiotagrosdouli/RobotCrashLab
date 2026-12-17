@@ -58,3 +58,9 @@ Ten paired continuous-state trials: clean, dropout, stall, obstacle, combined. T
 ## Native ROS 2 Jazzy / Gazebo Harmonic
 
 A custom two-wheel CrashBot SDF, native Gazebo physics, ROS 2 bridge, model-pose telemetry and automated abort/recover trials are included. Run instructions and precise evidence gates: [native simulation](docs/NATIVE_SIMULATION.md). [Native CI runs](https://github.com/panagiotagrosdouli/RobotCrashLab/actions/workflows/native-gazebo.yml). Native runtime status must be determined from those runs; implementation alone is not a successful simulation.
+
+## Native IMU dropout experiment
+
+A separate Gazebo sensor world, ROS 2 IMU relay, receipt-time watchdog and paired abort/recovery missions are now implemented. The controller does not know the fault schedule. [Experiment protocol](docs/IMU_DROPOUT.md) · [Native sensor workflow](https://github.com/panagiotagrosdouli/RobotCrashLab/actions/workflows/native-sensors.yml). Runtime acceptance is pending until CI confirms actual packet drops and motion.
+
+The initial native command interruption recovery run passed with 1.248758 m Gazebo model displacement and 1.242874 m wheel odometry displacement. [Original run and trace](https://github.com/panagiotagrosdouli/RobotCrashLab/actions/runs/50025847435/artifacts/17101817487). This is separate from sensor-dropout validation.

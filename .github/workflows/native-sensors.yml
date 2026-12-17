@@ -1,0 +1,27 @@
+name: Native IMU dropout recovery
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  sensors:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    container: ros:jazzy-ros-base
+    strategy:
+      fail-fast: false
+      matrix:
+        policy: [abort, recover]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Gazebo and ROS bag
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ros-jazzy-ros-gz ros-jazzy-rosbag2
+      - name: Test live IMU dropout
+        shell: bash
+        run: bash gazebo/run_sensor.sh ${{ matrix.policy }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: imu-dropout-${{ matrix.policy }}
+          path: results/sensor/
