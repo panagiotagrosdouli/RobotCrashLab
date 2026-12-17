@@ -18,7 +18,7 @@ from tf2_msgs.msg import TFMessage
 from std_msgs.msg import Bool
 from tf2_ros import Buffer, TransformListener
 from rclpy.time import Time
-from robotcrashlab.nav_retry import retryable
+from robotcrashlab.nav_retry import retryable, can_resume, should_pause
 
 class Observer(Node):
     def __init__(self):
@@ -84,10 +84,23 @@ def main():
                 reason="goal_rejected"
                 status=None;error=None;error_msg=None
                 attempt_begin=time.monotonic()-begin
+                cancel_request=None; cancel_accepted=False; pause_requested=False; cancel_deadline=None
                 if handle is not None and handle.accepted:
                     result=handle.get_result_async();reason="action_timeout"
                     while time.monotonic()<deadline and not result.done():
                         rclpy.spin_once(n,timeout_sec=.05);n.record(time.monotonic()-begin)
+                        if not result.done() and should_pause(n.healthy,attempt,pause_requested):
+                            pause_requested=True
+                            cancel_request=handle.cancel_goal_async()
+                            cancel_deadline=min(deadline,time.monotonic()+8.)
+                        if cancel_request is not None and cancel_request.done():
+                            reply=cancel_request.result()
+                            cancel_accepted=bool(reply and reply.goals_canceling)
+                        if cancel_deadline is not None and time.monotonic()>=cancel_deadline and not result.done():
+                            reason="cancel_result_timeout";break
+                    if cancel_request is not None and cancel_request.done():
+                        reply=cancel_request.result()
+                        cancel_accepted=bool(reply and reply.goals_canceling)
                     if result.done():
                         response=result.result();status=response.status
                         error=getattr(response.result,"error_code",None);error_msg=getattr(response.result,"error_msg",None)
@@ -95,10 +108,11 @@ def main():
                     else:
                         handle.cancel_goal_async()
                 attempts.append(dict(attempt=attempt+1,start_s=attempt_begin,end_s=time.monotonic()-begin,
-                                     status=status,error=error,error_msg=error_msg,reason=reason))
-                if not retryable(status,error,attempt):
+                                     status=status,error=error,error_msg=error_msg,reason=reason,
+                                     pause_requested=pause_requested,cancel_accepted=cancel_accepted))
+                if not can_resume(status,error,attempt,pause_requested,cancel_accepted):
                     break
-                # A terminal TF abort is eligible for one retry of the SAME goal.
+                # A confirmed sensor-triggered cancellation or terminal TF abort permits one retry of the SAME goal.
                 # Wait for a sustained healthy scan stream and an available map TF.
                 # No injection timing or ground truth is used in this decision.
                 stable_since=None
