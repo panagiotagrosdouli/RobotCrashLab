@@ -10,6 +10,12 @@ chmod 700 "$XDG_RUNTIME_DIR"
 out="$PWD/results/navigation"; mkdir -p "$out"
 mode="${1:-fault}"
 variant="${2:-scan_matching}"
+world_variant="${3:-stable}"
+[[ "$world_variant" == stable || "$world_variant" == legacy ]]
+world=gazebo/worlds/navigation_lab.sdf
+if [[ "$world_variant" == stable ]]; then world=gazebo/worlds/navigation_lab_stable.sdf; fi
+cp "$world" "$out/world.sdf"
+printf '%s\n' "$world_variant" > "$out/world_variant.txt"
 [[ "$variant" == scan_matching || "$variant" == odometry_only ]]
 cp gazebo/slam.yaml "$out/slam.yaml"
 if [[ "$variant" == odometry_only ]]; then
@@ -33,7 +39,7 @@ launch(){ local name="$1"; shift; "$@" >"$out/$name.log" 2>&1 & pids+=("$!"); }
 # Background processes need normal SIGINT semantics for finalized bags and videos.
 
 launch openbox openbox
-launch gazebo gz sim -r gazebo/worlds/navigation_lab.sdf
+launch gazebo gz sim -r "$world"
 launch bridge ros2 run ros_gz_bridge parameter_bridge '/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock' '/crashlab/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist' '/odom@nav_msgs/msg/Odometry[gz.msgs.Odometry' '/crashlab/tf@tf2_msgs/msg/TFMessage[gz.msgs.Pose_V' '/model/crashbot/pose@tf2_msgs/msg/TFMessage[gz.msgs.Pose_V' '/crashlab/scan_raw@sensor_msgs/msg/LaserScan[gz.msgs.LaserScan' '/crashlab/imu_raw@sensor_msgs/msg/Imu[gz.msgs.IMU' --ros-args -r /crashlab/tf:=/tf
 launch static_tf ros2 run tf2_ros static_transform_publisher --x 0 --y 0 --z .225 --frame-id base_link --child-frame-id laser
 flags=(); [[ "$mode" == fault ]] && flags+=(--inject)
@@ -56,7 +62,7 @@ wmctrl -i -r "$rviz" -e 0,800,0,790,850
 interruptible ffmpeg -nostdin -hide_banner -loglevel warning -y -f x11grab -framerate 10 -video_size 1600x900 -i "$DISPLAY" -c:v libx264 -preset ultrafast -crf 24 -threads 2 -pix_fmt yuv420p "$out/capture.mkv" >"$out/ffmpeg.log" 2>&1 & recorder=$!
 interruptible ros2 bag record -o "$out/bag" /clock /crashlab/scan_raw /scan /crashlab/imu_raw /odom /map /tf /tf_static /cmd_vel /crashlab/cmd_vel /model/crashbot/pose /crashlab/lidar_healthy /global_costmap/costmap /local_costmap/costmap /global_costmap/costmap_updates /plan >"$out/bag.log" 2>&1 & bag=$!
 rc=0
-timeout 250 python3 gazebo/nav_mission.py "${flags[@]}" --output "$out/mission.json" --slam-variant "$variant" || rc=$?
+timeout 250 python3 gazebo/nav_mission.py "${flags[@]}" --output "$out/mission.json" --slam-variant "$variant" --world-variant "$world_variant" || rc=$?
 sleep 2
 stop; trap - EXIT
 if [[ "$finalize_rc" != 0 ]]; then rc=1; fi
@@ -80,6 +86,8 @@ else: assert g["dropped"]==0
 print("Gate receipt:",{k:v for k,v in g.items() if k!="rows"})
 PY
 if [[ -f "$out/mission.json" ]]; then python3 -m robotcrashlab.report "$out/mission.json" || rc=1; fi
+attitude_flags=(); [[ "$world_variant" == stable ]] && attitude_flags+=(--max-tilt-deg 5)
+python3 -m robotcrashlab.pose_forensics "$out/bag/bag_0.mcap" --output "$out/attitude_audit.json" "${attitude_flags[@]}" || rc=1
 python3 gazebo/verify_evidence.py navigation "$out" --mode "$mode" || rc=1
 if [[ "$rc" != 0 ]]; then
   for log in nav2 slam gazebo rviz gate ffmpeg bag; do echo "=== $log ==="; tail -35 "$out/$log.log" 2>/dev/null || true; done

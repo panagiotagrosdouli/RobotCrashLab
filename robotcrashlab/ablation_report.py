@@ -36,9 +36,14 @@ def summarize_arm(folder, mode, variant):
             raise ValueError("evidence mode mismatch")
         if gate is not None and mode=="clean" and gate.get("dropped")!=0:
             raise ValueError("clean run contained injected drops")
+        result["world_variant"]=mission.get("world_variant","legacy")
+        if (folder/"world_variant.txt").is_file() and (folder/"world_variant.txt").read_text().strip()!=result["world_variant"]:
+            raise ValueError("world variant provenance mismatch")
         result["mission_passed"]=mission.get("passed") is True
         result["evidence_passed"]=receipt.get("passed") is True if receipt is not None else None
         result["state"]="passed" if result["mission_passed"] and result["evidence_passed"] else "failed"
+        attitude=load(folder/"attitude_audit.json")
+        result["max_tilt_deg"]=attitude.get("max_tilt_deg") if attitude else None
         result.update(status=mission.get("status"),error=mission.get("error"),
                       reason=mission.get("reason"),displacement_m=mission.get("truth_displacement_m"),
                       map_goal_error_m=mission.get("map_goal_error_m"),known_cells=mission.get("known_map_cells"),

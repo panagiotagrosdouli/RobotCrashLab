@@ -1,0 +1,31 @@
+name: Reproduce native robot pitch diagnosis
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'robotcrashlab/pose_forensics.py'
+      - '.github/workflows/attitude-audit.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p test_pose_forensics.py -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-navigation-fault-odometry-only
+          run-id: 50034085670
+          github-token: ${{ github.token }}
+          path: /tmp/fault
+      - run: python -m robotcrashlab.pose_forensics /tmp/fault/bag/bag_0.mcap --output results/attitude/legacy.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: original-attitude-audit
+          path: results/attitude/

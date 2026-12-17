@@ -1,10 +1,17 @@
 name: Live Gazebo SLAM Nav2 and RViz
 on:
   workflow_dispatch:
+    inputs:
+      world_variant:
+        description: Robot support geometry (stable or legacy)
+        type: choice
+        options: [stable, legacy]
+        default: stable
   push:
     paths:
       - 'gazebo/**'
       - 'robotcrashlab/watchdog.py'
+      - 'robotcrashlab/pose_forensics.py'
       - '.github/workflows/native-navigation.yml'
 permissions:
   contents: read
@@ -36,8 +43,10 @@ jobs:
           apt-get update
           apt-get install -y --no-install-recommends ros-jazzy-ros-gz ros-jazzy-navigation2 ros-jazzy-nav2-bringup ros-jazzy-slam-toolbox ros-jazzy-rviz2 ros-jazzy-rosbag2 xvfb xauth openbox wmctrl ffmpeg libgl1-mesa-dri mesa-vulkan-drivers
       - name: Record actual simulator mission
+        env:
+          WORLD_VARIANT: ${{ inputs.world_variant || 'stable' }}
         shell: bash
-        run: xvfb-run -a -s '-screen 0 1600x900x24' bash gazebo/run_navigation.sh ${{ matrix.mode }} ${{ matrix.slam }}
+        run: xvfb-run -a -s '-screen 0 1600x900x24' bash gazebo/run_navigation.sh ${{ matrix.mode }} ${{ matrix.slam }} "$WORLD_VARIANT"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

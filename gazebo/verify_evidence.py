@@ -38,6 +38,11 @@ def verify(kind,folder,mode):
         require_topics(c,["/clock","/crashlab/scan_raw","/scan","/odom","/map","/tf","/tf_static","/cmd_vel","/crashlab/cmd_vel","/model/crashbot/pose","/crashlab/lidar_healthy"])
         if mission["status"]!=4 or mission.get("error") not in (0,None):raise ValueError("Nav2 action failed")
         if not 1.2<=mission["truth_displacement_m"]<=2.1 or not 0<=mission["map_goal_error_m"]<=.23:raise ValueError("motion acceptance failed")
+        world=folder/"world_variant.txt"
+        if world.is_file() and world.read_text().strip()=="stable":
+            attitude=load(folder/"attitude_audit.json")
+            if attitude.get("passed") is not True or attitude.get("tilt_limit_deg")!=5 or not 0<=attitude["max_tilt_deg"]<=5:
+                raise ValueError("stable world attitude acceptance failed")
         gate=load(folder/"gate.json")
         if mode=="fault":
             if gate["dropped"]<=5 or not mission["stale_seen"] or not mission["resumed"]:raise ValueError("fault not observed")
@@ -60,7 +65,7 @@ def main():
         receipt["passed"]=True
     except (ValueError,KeyError,TypeError,OSError) as exc:receipt["reason"]=str(exc)
     receipt["sha256"]={}
-    for name in ("mission.json","gate.json","relay.json","mission.mp4","map.pgm","report.html","bag/metadata.yaml"):
+    for name in ("mission.json","gate.json","relay.json","mission.mp4","map.pgm","report.html","bag/metadata.yaml","attitude_audit.json","world.sdf","world_variant.txt"):
         pth=a.folder/name
         if pth.is_file():
             h=hashlib.sha256()

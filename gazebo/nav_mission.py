@@ -74,7 +74,7 @@ class Observer(Node):
         self.trace.append(dict(t=t,truth=self.truth,odom=self.odom,healthy=self.healthy,scans=self.scans,
                                map_xy=[loc.translation.x,loc.translation.y] if loc else None))
 def main():
-    p=argparse.ArgumentParser();p.add_argument("--output",type=Path,required=True);p.add_argument("--inject",action="store_true");p.add_argument("--slam-variant",choices=["scan_matching","odometry_only"],default="scan_matching");a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument("--output",type=Path,required=True);p.add_argument("--inject",action="store_true");p.add_argument("--slam-variant",choices=["scan_matching","odometry_only"],default="scan_matching");p.add_argument("--world-variant",choices=["stable","legacy"],default="stable");a=p.parse_args()
     rclpy.init();n=Observer();reason="readiness_timeout";start=None;target=None;status=None;error=None;error_msg=None;handle=None;attempts=[]
     try:
         until=time.monotonic()+120
@@ -157,7 +157,7 @@ def main():
         resumed=any(r["healthy"] is True for r in n.trace[next((i for i,r in enumerate(n.trace) if r["healthy"] is False),len(n.trace)):])
         cells=sum(v>=0 for v in n.map.data) if n.map else 0
         passed=(status==GoalStatus.STATUS_SUCCEEDED and distance is not None and 1.2<=distance<=2.1 and terminal is not None and terminal<=.23 and cells>100 and n.feedback_count>0 and (not a.inject or stale and resumed))
-        out=dict(passed=passed,reason=reason,status=status,error=error,error_msg=error_msg,truth_displacement_m=distance,map_goal_error_m=terminal,known_map_cells=cells,scan_count=n.scans,feedback_count=n.feedback_count,stale_seen=stale,resumed=resumed,attempts=attempts,target_map_xy=target,slam_variant=a.slam_variant,map_snapshots=n.snapshots,trace=n.trace)
+        out=dict(passed=passed,reason=reason,status=status,error=error,error_msg=error_msg,truth_displacement_m=distance,map_goal_error_m=terminal,known_map_cells=cells,scan_count=n.scans,feedback_count=n.feedback_count,stale_seen=stale,resumed=resumed,attempts=attempts,target_map_xy=target,slam_variant=a.slam_variant,world_variant=a.world_variant,map_snapshots=n.snapshots,trace=n.trace)
         a.output.write_text(json.dumps(out,indent=2)+"\n")
         if n.map:
             m=n.map; pixels=bytes(205 if v<0 else round(254*(1-v/100)) for y in range(m.info.height-1,-1,-1) for v in m.data[y*m.info.width:(y+1)*m.info.width])

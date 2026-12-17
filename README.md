@@ -126,3 +126,7 @@ A four-arm clean/fault × scan-matching/odometry-only experiment now captures SL
 ## Raw LiDAR forensics
 
 Actual ROS bag decoding found a substantial change in raw LaserScan ranges during the failed odometry-only trial, before the relay resumed forwarding. [Measured evidence and reproducible audit](docs/SCAN_FORENSICS.md). Neither obstacle deletion nor a scan-matching-only fix is justified by these data.
+
+## Mechanical stability diagnosis
+
+Original 3D Gazebo model-pose telemetry revealed approximately 28° forward pitch during the LiDAR outage. The observed close returns are consistent with floor interception by the tilted scan plane. A separate stabilized world adds a front support without reducing collision margins, and native CI now checks recorded tilt as well as navigation success. [Recorded evidence and correction](docs/ROBOT_STABILITY.md). The corrected native model remains under validation.
