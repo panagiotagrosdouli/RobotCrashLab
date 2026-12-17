@@ -137,3 +137,7 @@ Actual ROS bag decoding found a substantial change in raw LaserScan ranges durin
 ## Mechanical stability diagnosis
 
 Original 3D Gazebo model-pose telemetry revealed approximately 28° forward pitch during the LiDAR outage. The observed close returns are consistent with floor interception by the tilted scan plane. A separate stabilized world adds a front support without reducing collision margins, and native CI now checks recorded tilt as well as navigation success. [Recorded evidence and correction](docs/ROBOT_STABILITY.md). The corrected native model remains under validation.
+
+## Independent trajectory clearance
+
+A read-only geometric audit uses recorded Gazebo ground truth and the exact SDF static obstacles to measure sampled clearance of a conservative circular footprint. [Protocol](docs/CLEARANCE_AUDIT.md). This is separate from physical contact validation; no collision-free claim is made from sparse samples.

@@ -1,0 +1,39 @@
+name: Audit original native trajectory clearance
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'robotcrashlab/clearance_audit.py'
+      - '.github/workflows/clearance-audit.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - artifact: native-navigation-fault-odometry-only
+            label: fault
+          - artifact: native-navigation-clean-odometry-only
+            label: clean
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p test_clearance_audit.py -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          run-id: 50047608318
+          github-token: ${{ github.token }}
+          path: /tmp/source
+      - run: python -m robotcrashlab.clearance_audit /tmp/source/bag/bag_0.mcap /tmp/source/world.sdf --output results/clearance/report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: clearance-${{ matrix.label }}
+          path: results/clearance/
