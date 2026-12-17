@@ -12,6 +12,7 @@ on:
       - 'gazebo/**'
       - 'robotcrashlab/watchdog.py'
       - 'robotcrashlab/pose_forensics.py'
+      - 'robotcrashlab/startup_probe.py'
       - '.github/workflows/native-navigation.yml'
 permissions:
   contents: read

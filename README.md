@@ -2,7 +2,7 @@
 
 ## Successful stabilized LiDAR recovery — native Gazebo
 
-[![Actual stabilized LiDAR fault recovery](docs/demo-stable-recovery/frame.png)](docs/demo-stable-recovery/mission.mp4)
+[![Actual stabilized LiDAR fault recovery — animated simulation](docs/demo-stable-recovery/demo.gif)](docs/demo-stable-recovery/mission.mp4)
 
 [Watch native fault-recovery MP4](docs/demo-stable-recovery/mission.mp4) · [Four-arm results](docs/STABLE_NATIVE_RESULTS.md) · [Original CI](https://github.com/panagiotagrosdouli/RobotCrashLab/actions/runs/50047608318). The stable odometry-only arm recovered after 20 dropped LiDAR messages and passed Nav2 and evidence acceptance. The fault scan-matching arm failed readiness; three of four arms passed. Not general hardware validation.
 
@@ -54,11 +54,11 @@ Report completion, executed steps, fault detections, and replans for paired faul
 
 Actual local demo output and unit-test logs: [PILOT_RESULTS.json](docs/PILOT_RESULTS.json).
 
-## Next milestones (not implemented)
+## Next milestones
 
-1. Extend the new Gazebo commissioning experiment with LiDAR, IMU and ROS 2 fault adapters.
-2. Add sensor dropout, delay and actuator slip models with provenance.
-3. Run paired Nav2 / DynNav recovery trials and export ROS bags.
+1. Replicate the stabilized fault-recovery experiment with scan matching enabled and independent seeds.
+2. Characterize startup reliability and add contact-based collision evidence.
+3. Extend the native fault suite to actuator slip and delayed sensor delivery; compare controllers under paired conditions.
 
 ## Contributing
 

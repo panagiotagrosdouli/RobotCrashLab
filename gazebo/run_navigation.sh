@@ -39,9 +39,16 @@ launch(){ local name="$1"; shift; "$@" >"$out/$name.log" 2>&1 & pids+=("$!"); }
 # Background processes need normal SIGINT semantics for finalized bags and videos.
 
 launch openbox openbox
-launch gazebo gz sim -r "$world"
+launch gazebo gz sim -v 4 -s -r "$world"
 launch bridge ros2 run ros_gz_bridge parameter_bridge '/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock' '/crashlab/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist' '/odom@nav_msgs/msg/Odometry[gz.msgs.Odometry' '/crashlab/tf@tf2_msgs/msg/TFMessage[gz.msgs.Pose_V' '/model/crashbot/pose@tf2_msgs/msg/TFMessage[gz.msgs.Pose_V' '/crashlab/scan_raw@sensor_msgs/msg/LaserScan[gz.msgs.LaserScan' '/crashlab/imu_raw@sensor_msgs/msg/Imu[gz.msgs.IMU' --ros-args -r /crashlab/tf:=/tf
 launch static_tf ros2 run tf2_ros static_transform_publisher --x 0 --y 0 --z .225 --frame-id base_link --child-frame-id laser
+# Validate actual simulator data before launching the GUI or navigation stack.
+if ! python3 gazebo/preflight.py --output "$out/preflight.json" --timeout 45; then
+  timeout 8 gz topic -l >"$out/gz_topics.txt" 2>&1 || true
+  tail -60 "$out/gazebo.log" "$out/bridge.log" || true
+  exit 1
+fi
+launch gazebo_gui gz sim -v 4 -g
 flags=(); [[ "$mode" == fault ]] && flags+=(--inject)
 interruptible python3 gazebo/nav_gate.py "${flags[@]}" --output "$out/gate.json" >"$out/gate.log" 2>&1 & gate=$!
 python3 gazebo/nav_config.py "$out/nav2.yaml"
@@ -90,6 +97,6 @@ attitude_flags=(); [[ "$world_variant" == stable ]] && attitude_flags+=(--max-ti
 python3 -m robotcrashlab.pose_forensics "$out/bag/bag_0.mcap" --output "$out/attitude_audit.json" "${attitude_flags[@]}" || rc=1
 python3 gazebo/verify_evidence.py navigation "$out" --mode "$mode" || rc=1
 if [[ "$rc" != 0 ]]; then
-  for log in nav2 slam gazebo rviz gate ffmpeg bag; do echo "=== $log ==="; tail -35 "$out/$log.log" 2>/dev/null || true; done
+  for log in nav2 slam gazebo gazebo_gui bridge rviz gate ffmpeg bag; do echo "=== $log ==="; tail -35 "$out/$log.log" 2>/dev/null || true; done
 fi
 exit "$rc"
