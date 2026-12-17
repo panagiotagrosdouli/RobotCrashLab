@@ -37,24 +37,25 @@ launch rviz rviz2 -d gazebo/navigation.rviz --ros-args -p use_sim_time:=true
 for i in $(seq 1 60); do
   wmctrl -lp > "$out/windows.txt"
   rviz="$(awk 'tolower($0) ~ /rviz/ {print $1; exit}' "$out/windows.txt")"
-  gz="$(awk 'tolower($0) ~ /gazebo|gz sim/ {print $1; exit}' "$out/windows.txt")"
+  gz="$(awk 'tolower($0) !~ /rviz/ && tolower($0) ~ /gazebo sim|gz sim/ {print $1; exit}' "$out/windows.txt")"
   if [[ -n "$rviz" && -n "$gz" && "$rviz" != "$gz" ]]; then break; fi
   sleep 1
 done
-[[ -n "$rviz" && -n "$gz" && "$rviz" != "$gz" ]]
+if [[ -z "$rviz" || -z "$gz" || "$rviz" == "$gz" ]]; then echo "Missing distinct simulator windows"; cat "$out/windows.txt"; exit 1; fi
 for win in "$rviz" "$gz"; do wmctrl -i -r "$win" -b remove,maximized_vert,maximized_horz; done
 wmctrl -i -r "$gz" -e 0,0,0,790,850
 wmctrl -i -r "$rviz" -e 0,800,0,790,850
-interruptible ffmpeg -nostdin -hide_banner -loglevel warning -y -f x11grab -framerate 10 -video_size 1600x900 -i "$DISPLAY" -c:v libx264 -preset ultrafast -crf 24 -threads 2 -pix_fmt yuv420p -movflags +faststart "$out/mission.mp4" >"$out/ffmpeg.log" 2>&1 & recorder=$!
+interruptible ffmpeg -nostdin -hide_banner -loglevel warning -y -f x11grab -framerate 10 -video_size 1600x900 -i "$DISPLAY" -c:v libx264 -preset ultrafast -crf 24 -threads 2 -pix_fmt yuv420p "$out/capture.mkv" >"$out/ffmpeg.log" 2>&1 & recorder=$!
 interruptible ros2 bag record -o "$out/bag" /clock /crashlab/scan_raw /scan /crashlab/imu_raw /odom /map /tf /tf_static /cmd_vel /crashlab/cmd_vel /model/crashbot/pose /crashlab/lidar_healthy >"$out/bag.log" 2>&1 & bag=$!
 rc=0
 timeout 250 python3 gazebo/nav_mission.py "${flags[@]}" --output "$out/mission.json" || rc=$?
 sleep 2
 stop; trap - EXIT
 if [[ "$finalize_rc" != 0 ]]; then rc=1; fi
-if [[ -s "$out/mission.mp4" ]]; then
-  ffprobe -v error -show_format -show_streams -of json "$out/mission.mp4" >"$out/video_metadata.json"
-  ffmpeg -v error -y -i "$out/mission.mp4" -t 25 -vf 'fps=5,scale=800:-1' "$out/preview.gif"
+if [[ -s "$out/capture.mkv" ]]; then
+  ffmpeg -v error -y -i "$out/capture.mkv" -c copy -movflags +faststart "$out/mission.mp4" || rc=1
+  ffprobe -v error -show_format -show_streams -of json "$out/mission.mp4" >"$out/video_metadata.json" || rc=1
+  ffmpeg -v error -y -i "$out/mission.mp4" -t 25 -vf 'fps=5,scale=800:-1' "$out/preview.gif" || rc=1
 else rc=1; fi
 if [[ -f "$out/bag/metadata.yaml" ]]; then ros2 bag info "$out/bag" >"$out/bag_info.txt"; else rc=1; fi
 python3 - "$out" "$mode" <<'PY' || rc=1
@@ -72,4 +73,7 @@ print("Gate receipt:",{k:v for k,v in g.items() if k!="rows"})
 PY
 if [[ -f "$out/mission.json" ]]; then python3 -m robotcrashlab.report "$out/mission.json" || rc=1; fi
 python3 gazebo/verify_evidence.py navigation "$out" --mode "$mode" || rc=1
+if [[ "$rc" != 0 ]]; then
+  for log in nav2 slam gazebo rviz gate ffmpeg bag; do echo "=== $log ==="; tail -35 "$out/$log.log" 2>/dev/null || true; done
+fi
 exit "$rc"

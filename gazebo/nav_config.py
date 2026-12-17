@@ -21,12 +21,16 @@ def main():
     for name in c.get("progress_checker_plugins",["progress_checker"]):
         c[name].update(required_movement_radius=.10,movement_time_allowance=25.)
     follow=c.get("FollowPath",{})
+    follow["transform_tolerance"]=.5
+    if "MPPIController" in follow.get("plugin",""):
+        follow["vx_max"]=.23
+        follow["vx_min"]=-.15
     # Defaults may be DWB or MPPI. Set only parameters supported by that plugin.
     if "DWBLocalPlanner" in follow.get("plugin",""):
         follow.update(max_vel_x=.22,max_speed_xy=.22,min_vel_x=0.,min_speed_xy=0.)
     for scope in ("local_costmap","global_costmap"):
         p=cfg[scope][scope]["ros__parameters"]
-        p.update(use_sim_time=True,robot_base_frame="base_link",robot_radius=.23)
+        p.update(use_sim_time=True,robot_base_frame="base_link",robot_radius=.23,transform_tolerance=.5)
         for layer in ("obstacle_layer","voxel_layer"):
             if layer in p:
                 for name in p[layer].get("observation_sources","scan").split():

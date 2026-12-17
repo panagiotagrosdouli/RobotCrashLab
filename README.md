@@ -76,3 +76,7 @@ Generate a standalone report from a recorded native mission: `python -m robotcra
 ## Evidence integrity
 
 Native sensor and navigation trials now write an independent acceptance receipt, check finalized ROS bag topic counts, and hash the available mission/video/map evidence. [Acceptance protocol](docs/EVIDENCE_ACCEPTANCE.md). Failed or incomplete recordings cannot satisfy the evidence gate.
+
+### Navigation commissioning evidence
+
+The first fault-mode Nav2 mission aborted (error 102, 0.598 m Gazebo displacement); its recording did not finalize. No successful full navigation is claimed. See [observed failure and corrective experiment](docs/NAVIGATION_COMMISSIONING_2026-12-17.md).
