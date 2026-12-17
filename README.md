@@ -4,6 +4,14 @@ A minimal fault-injection and navigation recovery benchmark.
 
 **Status: v0.3 simulation research prototype.** The executable experiments use synthetic data, not physical robot measurements. No scientific novelty, hardware performance, or general safety guarantee is asserted.
 
+## Native simulation demo
+
+A genuine Gazebo Harmonic / RViz2 screen recording from the LiDAR-fault commissioning trial (8.9 s, 1600 × 900). The robot moved and SLAM mapped the environment, but the Nav2 action aborted with TF error 102. This is **not** a successful fault-recovery demonstration.
+
+[Download the original video and telemetry artifact](https://github.com/panagiotagrosdouli/RobotCrashLab/actions/runs/50028954297/artifacts/17104905322) · [Verified experimental results](docs/VERIFIED_NATIVE_RESULTS.md).
+
+The media publication workflow imports the verified recording into `docs/demo/` on the main branch.
+
 ## Research question
 
 Does online replanning improve task completion when a previously traversable cell becomes blocked?
