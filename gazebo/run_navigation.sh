@@ -2,6 +2,7 @@
 set -eo pipefail
 cd "$(dirname "$0")/.."
 source /opt/ros/jazzy/setup.bash
+source gazebo/process.sh
 export PYTHONPATH="$PWD:${PYTHONPATH:-}" ROS_DOMAIN_ID=73 GZ_PARTITION="crashlab-nav-$$"
 export LIBGL_ALWAYS_SOFTWARE=1 QT_X11_NO_MITSHM=1
 export XDG_RUNTIME_DIR="$(mktemp -d)"
@@ -9,23 +10,20 @@ chmod 700 "$XDG_RUNTIME_DIR"
 out="$PWD/results/navigation"; mkdir -p "$out"
 mode="${1:-fault}"
 [[ "$mode" == clean || "$mode" == fault ]]
-pids=(); recorder=""; bag=""; gate=""
+pids=(); recorder=""; bag=""; gate=""; finalize_rc=0
 stop(){
   for p in "$recorder" "$bag" "$gate"; do
     if [[ -n "$p" ]]; then kill -INT "$p" 2>/dev/null || true; fi
   done
-  for p in "$recorder" "$bag" "$gate"; do
-    if [[ -n "$p" ]]; then
-      for i in $(seq 1 15); do kill -0 "$p" 2>/dev/null || break; sleep .2; done
-      kill -TERM "$p" 2>/dev/null || true; wait "$p" 2>/dev/null || true
-    fi
-  done
+  bounded_stop "$recorder" recorder || finalize_rc=1
+  bounded_stop "$bag" bag || finalize_rc=1
+  bounded_stop "$gate" gate || finalize_rc=1
   for p in "${pids[@]}"; do kill -TERM "$p" 2>/dev/null || true; done
 }
 trap stop EXIT
 launch(){ local name="$1"; shift; "$@" >"$out/$name.log" 2>&1 & pids+=("$!"); }
 # Background processes need normal SIGINT semantics for finalized bags and videos.
-interruptible(){ python3 -c 'import os,signal,sys; signal.signal(signal.SIGINT,signal.SIG_DFL); os.execvp(sys.argv[1],sys.argv[1:])' "$@"; }
+
 launch openbox openbox
 launch gazebo gz sim -r gazebo/worlds/navigation_lab.sdf
 launch bridge ros2 run ros_gz_bridge parameter_bridge '/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock' '/crashlab/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist' '/odom@nav_msgs/msg/Odometry[gz.msgs.Odometry' '/crashlab/tf@tf2_msgs/msg/TFMessage[gz.msgs.Pose_V' '/model/crashbot/pose@tf2_msgs/msg/TFMessage[gz.msgs.Pose_V' '/crashlab/scan_raw@sensor_msgs/msg/LaserScan[gz.msgs.LaserScan' '/crashlab/imu_raw@sensor_msgs/msg/Imu[gz.msgs.IMU' --ros-args -r /crashlab/tf:=/tf
@@ -53,6 +51,7 @@ rc=0
 timeout 250 python3 gazebo/nav_mission.py "${flags[@]}" --output "$out/mission.json" || rc=$?
 sleep 2
 stop; trap - EXIT
+if [[ "$finalize_rc" != 0 ]]; then rc=1; fi
 if [[ -s "$out/mission.mp4" ]]; then
   ffprobe -v error -show_format -show_streams -of json "$out/mission.mp4" >"$out/video_metadata.json"
   ffmpeg -v error -y -i "$out/mission.mp4" -t 25 -vf 'fps=5,scale=800:-1' "$out/preview.gif"
@@ -72,4 +71,5 @@ else: assert g["dropped"]==0
 print("Gate receipt:",{k:v for k,v in g.items() if k!="rows"})
 PY
 if [[ -f "$out/mission.json" ]]; then python3 -m robotcrashlab.report "$out/mission.json" || rc=1; fi
+python3 gazebo/verify_evidence.py navigation "$out" --mode "$mode" || rc=1
 exit "$rc"

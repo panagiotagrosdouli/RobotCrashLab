@@ -72,3 +72,7 @@ Native LiDAR/IMU navigation world, live SLAM Toolbox, Nav2 action client, LiDAR 
 ## Mission telemetry dashboard
 
 Generate a standalone report from a recorded native mission: `python -m robotcrashlab.report results/navigation/mission.json`. The report includes observed metrics, raw trajectory samples and the genuine recording if present. Failed missions remain marked as failed. The navigation workflow publishes the report with its raw evidence.
+
+## Evidence integrity
+
+Native sensor and navigation trials now write an independent acceptance receipt, check finalized ROS bag topic counts, and hash the available mission/video/map evidence. [Acceptance protocol](docs/EVIDENCE_ACCEPTANCE.md). Failed or incomplete recordings cannot satisfy the evidence gate.
