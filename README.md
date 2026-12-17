@@ -2,7 +2,7 @@
 
 A minimal fault-injection and navigation recovery benchmark.
 
-**Status: v0.1 CPU-only research baseline.** The executable experiments use synthetic data, not physical robot measurements. No scientific novelty, hardware performance, or general safety guarantee is asserted.
+**Status: v0.2 CPU-only research baseline.** The executable experiments use synthetic data, not physical robot measurements. No scientific novelty, hardware performance, or general safety guarantee is asserted.
 
 ## Research question
 
@@ -42,3 +42,7 @@ Report reproducible issues with Python version, exact command and observed outpu
 ## License
 
 MIT.
+
+## Scheduled multi-fault benchmark
+
+Run `python -m robotcrashlab.sweep --seed 42 --trials 100 --output results/sweep.json` to compare abort and recovery policies across five paired synthetic regimes (clean, blockage, dropout, stall, combined). See [scope and protocol](docs/FAULT_BENCHMARK.md). This is not a ROS 2 or physical robot experiment.
