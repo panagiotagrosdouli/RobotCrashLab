@@ -1,0 +1,27 @@
+name: Native ROS 2 Gazebo physics
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    container: ros:jazzy-ros-base
+    strategy:
+      fail-fast: false
+      matrix:
+        policy: [abort, recover]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Gazebo Harmonic and ROS bridge
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ros-jazzy-ros-gz
+      - name: Run native simulation and validate motion
+        shell: bash
+        run: bash gazebo/run_native.sh ${{ matrix.policy }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-${{ matrix.policy }}
+          path: results/native/

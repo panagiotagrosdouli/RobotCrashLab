@@ -2,7 +2,7 @@
 
 A minimal fault-injection and navigation recovery benchmark.
 
-**Status: v0.2 CPU-only research baseline.** The executable experiments use synthetic data, not physical robot measurements. No scientific novelty, hardware performance, or general safety guarantee is asserted.
+**Status: v0.3 simulation research prototype.** The executable experiments use synthetic data, not physical robot measurements. No scientific novelty, hardware performance, or general safety guarantee is asserted.
 
 ## Research question
 
@@ -31,7 +31,7 @@ Actual local demo output and unit-test logs: [PILOT_RESULTS.json](docs/PILOT_RES
 
 ## Next milestones (not implemented)
 
-1. Add ROS 2 Jazzy topic-level fault adapters and Gazebo worlds.
+1. Extend the new Gazebo commissioning experiment with LiDAR, IMU and ROS 2 fault adapters.
 2. Add sensor dropout, delay and actuator slip models with provenance.
 3. Run paired Nav2 / DynNav recovery trials and export ROS bags.
 
@@ -46,3 +46,15 @@ MIT.
 ## Scheduled multi-fault benchmark
 
 Run `python -m robotcrashlab.sweep --seed 42 --trials 100 --output results/sweep.json` to compare abort and recovery policies across five paired synthetic regimes (clean, blockage, dropout, stall, combined). See [scope and protocol](docs/FAULT_BENCHMARK.md). This is not a ROS 2 or physical robot experiment.
+
+## Continuous mobile robot simulation
+
+```bash
+python -m robotcrashlab.continuous --output results/continuous
+```
+
+Ten paired continuous-state trials: clean, dropout, stall, obstacle, combined. The differential-drive model integrates wheel velocities, checks obstacle clearance between samples and exports CSV traces, JSON metrics and a trajectory SVG. It is a kinematic model, not rigid-body physics. See [CPU CI](https://github.com/panagiotagrosdouli/RobotCrashLab/actions/workflows/ci.yml) for executed artifacts.
+
+## Native ROS 2 Jazzy / Gazebo Harmonic
+
+A custom two-wheel CrashBot SDF, native Gazebo physics, ROS 2 bridge, model-pose telemetry and automated abort/recover trials are included. Run instructions and precise evidence gates: [native simulation](docs/NATIVE_SIMULATION.md). [Native CI runs](https://github.com/panagiotagrosdouli/RobotCrashLab/actions/workflows/native-gazebo.yml). Native runtime status must be determined from those runs; implementation alone is not a successful simulation.
