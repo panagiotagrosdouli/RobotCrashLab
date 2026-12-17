@@ -1,0 +1,218 @@
+{
+  "run": "https://github.com/panagiotagrosdouli/RobotCrashLab/actions/runs/50034375427",
+  "job": 154240050236,
+  "source": "observed completed GitHub Actions job output",
+  "analysis": {
+    "scope": "paired synthetic seed-level percentile bootstrap; marginal intervals without multiplicity adjustment",
+    "baseline": "source",
+    "candidate": "window",
+    "draws": 4000,
+    "groups": {
+      "clean": {
+        "enabled_fault_ticks": {
+          "n": 30,
+          "mean_difference": 0,
+          "ci95": [
+            0,
+            0
+          ],
+          "positive": 0,
+          "negative": 0,
+          "ties": 30,
+          "baseline_mean": 0,
+          "candidate_mean": 0
+        },
+        "disabled_clean_ticks": {
+          "n": 30,
+          "mean_difference": 3,
+          "ci95": [
+            3,
+            3
+          ],
+          "positive": 30,
+          "negative": 0,
+          "ties": 0,
+          "baseline_mean": 2,
+          "candidate_mean": 5
+        },
+        "detected": {
+          "n": 30,
+          "mean_difference": 0,
+          "ci95": [
+            0,
+            0
+          ],
+          "positive": 0,
+          "negative": 0,
+          "ties": 30,
+          "baseline_mean": 0,
+          "candidate_mean": 0
+        }
+      },
+      "delay": {
+        "enabled_fault_ticks": {
+          "n": 30,
+          "mean_difference": 0,
+          "ci95": [
+            0,
+            0
+          ],
+          "positive": 0,
+          "negative": 0,
+          "ties": 30,
+          "baseline_mean": 1,
+          "candidate_mean": 1
+        },
+        "disabled_clean_ticks": {
+          "n": 30,
+          "mean_difference": 5,
+          "ci95": [
+            5,
+            5
+          ],
+          "positive": 30,
+          "negative": 0,
+          "ties": 0,
+          "baseline_mean": 4,
+          "candidate_mean": 9
+        },
+        "detected": {
+          "n": 30,
+          "mean_difference": 0,
+          "ci95": [
+            0,
+            0
+          ],
+          "positive": 0,
+          "negative": 0,
+          "ties": 30,
+          "baseline_mean": 1,
+          "candidate_mean": 1
+        }
+      },
+      "dropout": {
+        "enabled_fault_ticks": {
+          "n": 30,
+          "mean_difference": 0,
+          "ci95": [
+            0,
+            0
+          ],
+          "positive": 0,
+          "negative": 0,
+          "ties": 30,
+          "baseline_mean": 1,
+          "candidate_mean": 1
+        },
+        "disabled_clean_ticks": {
+          "n": 30,
+          "mean_difference": 5,
+          "ci95": [
+            5,
+            5
+          ],
+          "positive": 30,
+          "negative": 0,
+          "ties": 0,
+          "baseline_mean": 4,
+          "candidate_mean": 9
+        },
+        "detected": {
+          "n": 30,
+          "mean_difference": 0,
+          "ci95": [
+            0,
+            0
+          ],
+          "positive": 0,
+          "negative": 0,
+          "ties": 30,
+          "baseline_mean": 1,
+          "candidate_mean": 1
+        }
+      },
+      "reordered": {
+        "enabled_fault_ticks": {
+          "n": 30,
+          "mean_difference": -37,
+          "ci95": [
+            -37,
+            -37
+          ],
+          "positive": 0,
+          "negative": 30,
+          "ties": 0,
+          "baseline_mean": 40,
+          "candidate_mean": 3
+        },
+        "disabled_clean_ticks": {
+          "n": 30,
+          "mean_difference": 6,
+          "ci95": [
+            6,
+            6
+          ],
+          "positive": 30,
+          "negative": 0,
+          "ties": 0,
+          "baseline_mean": 2,
+          "candidate_mean": 8
+        },
+        "detected": {
+          "n": 30,
+          "mean_difference": 1,
+          "ci95": [
+            1,
+            1
+          ],
+          "positive": 30,
+          "negative": 0,
+          "ties": 0,
+          "baseline_mean": 0,
+          "candidate_mean": 1
+        }
+      },
+      "replay": {
+        "enabled_fault_ticks": {
+          "n": 30,
+          "mean_difference": 0,
+          "ci95": [
+            0,
+            0
+          ],
+          "positive": 0,
+          "negative": 0,
+          "ties": 30,
+          "baseline_mean": 1,
+          "candidate_mean": 1
+        },
+        "disabled_clean_ticks": {
+          "n": 30,
+          "mean_difference": 5,
+          "ci95": [
+            5,
+            5
+          ],
+          "positive": 30,
+          "negative": 0,
+          "ties": 0,
+          "baseline_mean": 4,
+          "candidate_mean": 9
+        },
+        "detected": {
+          "n": 30,
+          "mean_difference": 0,
+          "ci95": [
+            0,
+            0
+          ],
+          "positive": 0,
+          "negative": 0,
+          "ties": 30,
+          "baseline_mean": 1,
+          "candidate_mean": 1
+        }
+      }
+    }
+  }
+}
