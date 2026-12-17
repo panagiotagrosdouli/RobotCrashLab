@@ -1,8 +1,16 @@
-# RobotCrashLab — Failure and Recovery Benchmark
+# RobotCrashLab — Robotics Failure & Recovery Benchmark
 
-A minimal fault-injection and navigation recovery benchmark.
+[![RobotCrashLab — live Gazebo and RViz2 autonomous navigation](docs/demo-clean/demo.gif)](docs/demo-clean/mission.mp4)
 
-**Status: v0.3 simulation research prototype.** The executable experiments use synthetic data, not physical robot measurements. No scientific novelty, hardware performance, or general safety guarantee is asserted.
+**Real simulation:** ROS 2 Jazzy · Gazebo Harmonic · live SLAM Toolbox · Nav2 · RViz2
+
+[Full video and raw evidence (original CI artifact)](https://github.com/panagiotagrosdouli/RobotCrashLab/actions/runs/50029261257/artifacts/17103587565) · [Experiment results](docs/CLEAN_NAVIGATION_PASS.md) · [Native CI](https://github.com/panagiotagrosdouli/RobotCrashLab/actions/workflows/native-navigation.yml)
+
+The recording is from a **successful clean navigation mission**, not a LiDAR fault-recovery demonstration. The full job passed motion, map, bag and video evidence checks. Gazebo ground-truth displacement: 1.438 m; terminal map-frame error: 0.162 m; 8,520 known map cells. The animated preview is generated from the original screen recording, not an illustration.
+
+A reproducible ROS 2 / Gazebo robotics reliability benchmark, with lightweight CPU baselines and native sensor and navigation trials.
+
+**Status: native simulation research prototype.** The executable experiments use synthetic data, not physical robot measurements. No scientific novelty, hardware performance, or general safety guarantee is asserted.
 
 ## Native simulation demo
 

@@ -1,0 +1,61 @@
+name: Publish successful native navigation demo
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-clean-demo.yml'
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: publish-clean-demo
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-navigation-clean
+          run-id: 50029261257
+          github-token: ${{ github.token }}
+          path: /tmp/crashlab-clean
+      - name: Verify original video and produce animated preview
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update && sudo apt-get install -y ffmpeg; fi
+          src=/tmp/crashlab-clean
+          echo "43c7fb0bf0a301d342aa23d37deb46cb6527da1d7eef710716756aea1ad31141  $src/mission.mp4" | sha256sum -c -
+          python3 - "$src" <<'PY'
+          import json,sys
+          from pathlib import Path
+          p=Path(sys.argv[1])
+          d=json.loads((p/"mission.json").read_text())
+          e=json.loads((p/"evidence_receipt.json").read_text())
+          assert d["status"]==4 and d["error"]==0 and d["passed"] is True
+          assert e["passed"] is True and e["mode"]=="clean"
+          PY
+          ffmpeg -v error -xerror -i "$src/mission.mp4" -f null -
+          mkdir -p docs/demo-clean
+          cp "$src/mission.mp4" "$src/mission.json" "$src/gate.json" "$src/map.pgm" "$src/map.json" "$src/report.html" "$src/evidence_receipt.json" "$src/video_metadata.json" "$src/bag_info.txt" docs/demo-clean/
+          ffmpeg -v error -y -i docs/demo-clean/mission.mp4 -vf 'fps=6,scale=800:-1:flags=lanczos' -loop 0 docs/demo-clean/demo.gif
+          ffmpeg -v error -y -ss 3 -i docs/demo-clean/mission.mp4 -frames:v 1 docs/demo-clean/frame.png
+          (cd docs/demo-clean && sha256sum mission.mp4 demo.gif frame.png mission.json gate.json map.pgm map.json report.html evidence_receipt.json video_metadata.json bag_info.txt > SHA256SUMS)
+      - name: Commit verified media to main
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/demo-clean
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Add successful Gazebo navigation video and animated README demo"
+          git pull --rebase origin main
+          git push origin HEAD:main
