@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "counts": {
+    "clock": 251,
+    "odom": 14,
+    "scan": 6,
+    "pose": 14,
+    "tf": 14
+  },
+  "clock_advance_s": 0.5,
+  "clock_regressions": 0,
+  "wall_elapsed_s": 2.752467468999953
+}

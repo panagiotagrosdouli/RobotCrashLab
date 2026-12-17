@@ -1,0 +1,34 @@
+{
+  "kind": "navigation",
+  "mode": "fault",
+  "passed": true,
+  "bag_topic_counts": {
+    "/cmd_vel": 189,
+    "/global_costmap/costmap": 8,
+    "/global_costmap/costmap_updates": 0,
+    "/tf_static": 1,
+    "/clock": 7339,
+    "/tf": 1169,
+    "/crashlab/cmd_vel": 298,
+    "/model/crashbot/pose": 432,
+    "/odom": 431,
+    "/crashlab/scan_raw": 146,
+    "/crashlab/imu_raw": 733,
+    "/map": 15,
+    "/local_costmap/costmap": 23,
+    "/crashlab/lidar_healthy": 298,
+    "/scan": 120,
+    "/plan": 8
+  },
+  "sha256": {
+    "mission.json": "26717b94b16d9cbdcc80ad8e9999ba5a16a076253d8d46cac53c98cbf451b246",
+    "gate.json": "b47524770a2b0980d86f8ea9da94fe936b24f3e547812a92488423361e92595a",
+    "mission.mp4": "f871e956d2450f3794fa90a377d4afdb8994c3d41681247a61119bf52b9c396b",
+    "map.pgm": "69101c299b4b4958f32ae805a11a47c10b8fdfad36cfc6c08e533b21b7981414",
+    "report.html": "400bec9521f432144b1d1a3a11791dbe04aaf25f9a262de5614e719e86f27ec8",
+    "bag/metadata.yaml": "1917480a801490d3700a2071b4ec6026beea45dbec8b8f8a34a2c490d7a9ebaa",
+    "attitude_audit.json": "ea363297e7ff26732ba57cd85e9d624d500c2db03f8e01f8167785e710debec9",
+    "world.sdf": "f73e12370f3a78ab3661c054330a58cd78e73cf1465bbfaf4409400124fcb578",
+    "world_variant.txt": "2b92ea252be0fbc26f70317cdaa7b6411ea634b50d55338cd8c495e4dbf25d1d"
+  }
+}
