@@ -96,3 +96,7 @@ The clean Nav2 action succeeded (1.425 m actual displacement, 0.079 m terminal m
 ## Source timestamp integrity benchmark
 
 Compare receipt-only, permissive source-aware and strict invalid-arrival policies on reproducible synthetic timestamp faults. See [protocol and original results](docs/SOURCE_WATCHDOG.md) and [original executed benchmark](https://github.com/panagiotagrosdouli/RobotCrashLab/actions/runs/50029901849). The strict policy is a synthetic experiment, not yet deployed in native control. Native physics and IMU CI now use path filters to avoid unnecessary full simulator installs after unrelated changes.
+
+## Mixed-validity sensor traffic
+
+[Phase 3 protocol](docs/PHASE3.md) · [CI results and artifacts](https://github.com/panagiotagrosdouli/RobotCrashLab/actions/workflows/phase3.yml).
