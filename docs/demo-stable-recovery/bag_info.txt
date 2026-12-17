@@ -1,0 +1,27 @@
+
+Files:             bag_0.mcap
+Bag size:          2.4 MiB
+Storage id:        mcap
+ROS Distro:        jazzy
+Duration:          15.281466256s
+Start:             Dec 17 2026 12:04:39.582429380 (1797509079.582429380)
+End:               Dec 17 2026 12:04:54.863895636 (1797509094.863895636)
+Messages:          11002
+Topic information: Topic: /clock | Type: rosgraph_msgs/msg/Clock | Count: 7150 | Serialization Format: cdr
+                   Topic: /cmd_vel | Type: geometry_msgs/msg/Twist | Count: 189 | Serialization Format: cdr
+                   Topic: /crashlab/cmd_vel | Type: geometry_msgs/msg/Twist | Count: 304 | Serialization Format: cdr
+                   Topic: /crashlab/imu_raw | Type: sensor_msgs/msg/Imu | Count: 714 | Serialization Format: cdr
+                   Topic: /crashlab/lidar_healthy | Type: std_msgs/msg/Bool | Count: 304 | Serialization Format: cdr
+                   Topic: /crashlab/scan_raw | Type: sensor_msgs/msg/LaserScan | Count: 142 | Serialization Format: cdr
+                   Topic: /global_costmap/costmap | Type: nav_msgs/msg/OccupancyGrid | Count: 7 | Serialization Format: cdr
+                   Topic: /global_costmap/costmap_updates | Type: map_msgs/msg/OccupancyGridUpdate | Count: 0 | Serialization Format: cdr
+                   Topic: /local_costmap/costmap | Type: nav_msgs/msg/OccupancyGrid | Count: 26 | Serialization Format: cdr
+                   Topic: /map | Type: nav_msgs/msg/OccupancyGrid | Count: 15 | Serialization Format: cdr
+                   Topic: /model/crashbot/pose | Type: tf2_msgs/msg/TFMessage | Count: 421 | Serialization Format: cdr
+                   Topic: /odom | Type: nav_msgs/msg/Odometry | Count: 421 | Serialization Format: cdr
+                   Topic: /plan | Type: nav_msgs/msg/Path | Count: 8 | Serialization Format: cdr
+                   Topic: /scan | Type: sensor_msgs/msg/LaserScan | Count: 122 | Serialization Format: cdr
+                   Topic: /tf | Type: tf2_msgs/msg/TFMessage | Count: 1178 | Serialization Format: cdr
+                   Topic: /tf_static | Type: tf2_msgs/msg/TFMessage | Count: 1 | Serialization Format: cdr
+Service:           0
+Service information: 
