@@ -1,0 +1,16 @@
+{
+  "scope": "Observed offline published demo audit; no independent bag replay",
+  "run": "https://github.com/panagiotagrosdouli/RobotCrashLab/actions/runs/50032291354",
+  "job": 154232896708,
+  "tests_passed": 3,
+  "integrity_passed": true,
+  "mission_outcome": "failed_or_incomplete",
+  "nav2_status": 6,
+  "nav2_error": 102,
+  "trace_samples": 1304,
+  "sampled_truth_displacement_m": 0.6237753419986233,
+  "receipt_files_not_published": [
+    "bag/metadata.yaml"
+  ],
+  "clean_native_evidence": "https://github.com/panagiotagrosdouli/RobotCrashLab/actions/runs/50029261257/artifacts/17103587565"
+}

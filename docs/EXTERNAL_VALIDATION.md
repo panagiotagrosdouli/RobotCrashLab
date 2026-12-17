@@ -1,0 +1,5 @@
+# External evaluation protocol (planned, not executed)
+
+The repository includes native simulator recordings and ROS bags in CI artifacts; these are not physical robot datasets. A candidate real sensor timing source is [EuRoC MAV](https://projects.asl.ethz.ch/datasets/euroc-mav/). Its synchronized IMU/camera and reference motion can support an offline timestamp perturbation evaluation after verifying data access terms. It is not a ground-robot Nav2 recovery benchmark.
+
+Preserve original timestamps, metadata, sequence IDs, frame conventions and hashes. Inject dropout, replay, delay and reordering on copies only. Evaluate source-aware and receipt-time monitors using a declared expected sampling schedule. Keep sequence-level splits and report false stops, missed faults, detection/recovery latency and all missing values. For recovery efficacy, run independent native mobile-robot scenarios under identical maps, faults and initial states with predeclared baselines, then repeat on supervised hardware with appropriate safety controls. Do not equate replay detection with closed-loop navigation success.
