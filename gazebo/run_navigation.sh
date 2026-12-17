@@ -71,4 +71,5 @@ if sys.argv[2]=="fault":
 else: assert g["dropped"]==0
 print("Gate receipt:",{k:v for k,v in g.items() if k!="rows"})
 PY
+if [[ -f "$out/mission.json" ]]; then python3 -m robotcrashlab.report "$out/mission.json" || rc=1; fi
 exit "$rc"

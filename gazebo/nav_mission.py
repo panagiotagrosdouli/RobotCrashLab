@@ -11,6 +11,7 @@ from rclpy.qos import qos_profile_sensor_data, QoSProfile, DurabilityPolicy, Rel
 from geometry_msgs.msg import PoseStamped
 from nav_msgs.msg import OccupancyGrid, Odometry
 from nav2_msgs.action import NavigateToPose
+from lifecycle_msgs.srv import GetState
 from action_msgs.msg import GoalStatus
 from sensor_msgs.msg import LaserScan
 from tf2_msgs.msg import TFMessage
@@ -30,6 +31,14 @@ class Observer(Node):
         self.create_subscription(TFMessage,"/model/crashbot/pose",self.on_truth,qos_profile_sensor_data)
         self.create_subscription(Bool,"/crashlab/lidar_healthy",self.on_health,10)
         self.action=ActionClient(self,NavigateToPose,"/navigate_to_pose")
+        self.lifecycle={name:self.create_client(GetState,f"/{name}/get_state") for name in ("bt_navigator","controller_server","planner_server")}
+    def stack_active(self):
+        for client in self.lifecycle.values():
+            if not client.service_is_ready():return False
+            future=client.call_async(GetState.Request())
+            rclpy.spin_until_future_complete(self,future,timeout_sec=.4)
+            if not future.done() or future.result() is None or future.result().current_state.label!="active":return False
+        return True
     def on_map(self,m):self.map=m
     def on_odom(self,m):
         p=m.pose.pose.position;self.odom=(p.x,p.y)
@@ -55,7 +64,7 @@ def main():
         while time.monotonic()<until:
             rclpy.spin_once(n,timeout_sec=.05)
             if (n.map is not None and n.odom is not None and n.truth is not None and n.scans>=5 and
-                n.healthy is True and n.action.server_is_ready() and n.localization() is not None):
+                n.healthy is True and n.action.server_is_ready() and n.localization() is not None and n.stack_active()):
                 break
         else:until=None
         if until is not None:

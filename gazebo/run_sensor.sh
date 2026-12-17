@@ -19,10 +19,12 @@ cleanup(){
 trap cleanup EXIT
 ros2 run ros_gz_bridge parameter_bridge '/crashlab/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist' '/crashlab/odom@nav_msgs/msg/Odometry[gz.msgs.Odometry' '/model/crashbot/pose@tf2_msgs/msg/TFMessage[gz.msgs.Pose_V' '/crashlab/imu_raw@sensor_msgs/msg/Imu[gz.msgs.IMU' >results/sensor/bridge.log 2>&1 &
 bridge=$!
+# Restore SIGINT for background processes so rosbag metadata and relay logs finalize.
+interruptible(){ python3 -c 'import os,signal,sys; signal.signal(signal.SIGINT,signal.SIG_DFL); os.execvp(sys.argv[1],sys.argv[1:])' "$@"; }
 # Record independent native streams before starting the fault relay.
-ros2 bag record -o results/sensor/bag /crashlab/imu_raw /crashlab/imu /crashlab/cmd_vel /crashlab/odom /model/crashbot/pose >results/sensor/bag.log 2>&1 &
+interruptible ros2 bag record -o results/sensor/bag /crashlab/imu_raw /crashlab/imu /crashlab/cmd_vel /crashlab/odom /model/crashbot/pose >results/sensor/bag.log 2>&1 &
 bag=$!
-python3 gazebo/imu_relay.py --output results/sensor/relay.json >results/sensor/relay.log 2>&1 &
+interruptible python3 gazebo/imu_relay.py --output results/sensor/relay.json >results/sensor/relay.log 2>&1 &
 relay=$!
 timeout 85 python3 gazebo/sensor_mission.py --policy "$policy" --output results/sensor/mission.json
 kill -INT "$relay" 2>/dev/null || true

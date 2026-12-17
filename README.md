@@ -68,3 +68,7 @@ The initial native command interruption recovery run passed with 1.248758 m Gaze
 ## Live Gazebo + SLAM + Nav2 + RViz2
 
 Native LiDAR/IMU navigation world, live SLAM Toolbox, Nav2 action client, LiDAR fault relay and command gate, independent ground-truth evaluation, ROS bags and actual GUI recording are implemented. [Commissioning protocol](docs/NAVIGATION.md) · [Native navigation CI](https://github.com/panagiotagrosdouli/RobotCrashLab/actions/workflows/native-navigation.yml). Success is conditional on the actual workflow outcomes; no video or mission success is claimed before artifacts exist. [Research manuscript plan](paper/RESEARCH_PLAN.md).
+
+## Mission telemetry dashboard
+
+Generate a standalone report from a recorded native mission: `python -m robotcrashlab.report results/navigation/mission.json`. The report includes observed metrics, raw trajectory samples and the genuine recording if present. Failed missions remain marked as failed. The navigation workflow publishes the report with its raw evidence.

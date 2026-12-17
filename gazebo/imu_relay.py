@@ -37,7 +37,7 @@ def main():
         until=time.monotonic()+80
         while rclpy.ok() and time.monotonic()<until:
             rclpy.spin_once(n,timeout_sec=.1)
-    except KeyboardInterrupt:pass
+    except (KeyboardInterrupt,rclpy.executors.ExternalShutdownException):pass
     finally:
         a.output.parent.mkdir(parents=True,exist_ok=True)
         a.output.write_text(json.dumps({"received":len(n.rows),"dropped":sum(r["dropped"] for r in n.rows),"rows":n.rows},indent=2)+"\n")
