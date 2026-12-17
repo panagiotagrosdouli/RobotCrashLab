@@ -136,7 +136,7 @@ def main():
         resumed=any(r["healthy"] is True for r in n.trace[next((i for i,r in enumerate(n.trace) if r["healthy"] is False),len(n.trace)):])
         cells=sum(v>=0 for v in n.map.data) if n.map else 0
         passed=(status==GoalStatus.STATUS_SUCCEEDED and distance is not None and 1.2<=distance<=2.1 and terminal is not None and terminal<=.23 and cells>100 and n.feedback_count>0 and (not a.inject or stale and resumed))
-        out=dict(passed=passed,reason=reason,status=status,error=error,error_msg=error_msg,truth_displacement_m=distance,map_goal_error_m=terminal,known_map_cells=cells,scan_count=n.scans,feedback_count=n.feedback_count,stale_seen=stale,resumed=resumed,attempts=attempts,trace=n.trace)
+        out=dict(passed=passed,reason=reason,status=status,error=error,error_msg=error_msg,truth_displacement_m=distance,map_goal_error_m=terminal,known_map_cells=cells,scan_count=n.scans,feedback_count=n.feedback_count,stale_seen=stale,resumed=resumed,attempts=attempts,target_map_xy=target,trace=n.trace)
         a.output.write_text(json.dumps(out,indent=2)+"\n")
         if n.map:
             m=n.map; pixels=bytes(205 if v<0 else round(254*(1-v/100)) for y in range(m.info.height-1,-1,-1) for v in m.data[y*m.info.width:(y+1)*m.info.width])

@@ -1,0 +1,9 @@
+# Offline SLAM map connectivity diagnosis — 2026-12-17
+
+The clean mission and fault mission from [run 50029261257](https://github.com/panagiotagrosdouli/RobotCrashLab/actions/runs/50029261257) provide a useful diagnostic contrast. Clean passed all evidence gates; fault mode dropped 19 of 268 raw scans, observed stale and restored health, then aborted with error 208 after repeated planner failures. Its terminal displacement was 0.449003 m and map goal error 1.327996 m.
+
+An offline inspection of the original terminal PGM maps found that at the recorded terminal pose, both start and goal cells are known free in both maps. At zero inflation both pairs are connected by four-neighbor known-free paths. In the clean map connectivity persists at radius 0.23 m; in the failed map it does not. This is consistent with the wall-like occupied structure in the failed SLAM map and the observed planner failure. It does not establish that the map defect was caused by dropout alone: Nav2 recovery motion, scan matching, timestamps, and live costmap state may all matter.
+
+The new standard-library audit uses occupied-cell-center inflation, exact PGM metadata, four-neighbor reachability and explicit goal coordinates (1.6, 0) as documented by the planner log. Unknown cells are excluded; their boundaries are not inflated. It does not reconstruct the live costmap, infer collision safety or modify occupancy. The workflow replays both immutable source artifacts, reporting connectivity at radii 0, .18, .23, .30, .42 m. It retains negative results. No reduction of the robot radius or removal of occupied cells is justified by this diagnosis.
+
+Next discriminating experiment: compare the existing sensor-triggered pause/resume policy with the earlier policy, capture map and global costmap before dropout and after recovery, and quantify when connectivity changes.

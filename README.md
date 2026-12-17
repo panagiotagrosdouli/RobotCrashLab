@@ -114,3 +114,7 @@ Compare receipt-only, permissive source-aware and strict invalid-arrival policie
 ## Independent published-media audit
 
 [Offline audit and scope](docs/DEMO_AUDIT.md) · [CI](https://github.com/panagiotagrosdouli/RobotCrashLab/actions/workflows/evidence-audit.yml).
+
+## SLAM map connectivity diagnosis
+
+The new offline map audit compares the original successful and failed navigation maps without changing occupied cells or weakening collision margins. [Diagnosis and reproducibility protocol](docs/MAP_CONNECTIVITY_DIAGNOSIS.md).
