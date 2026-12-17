@@ -110,3 +110,7 @@ Compare receipt-only, permissive source-aware and strict invalid-arrival policie
 ## Mixed-validity sensor traffic
 
 [Phase 3 protocol](docs/PHASE3.md) · [CI results and artifacts](https://github.com/panagiotagrosdouli/RobotCrashLab/actions/workflows/phase3.yml).
+
+## Independent published-media audit
+
+[Offline audit and scope](docs/DEMO_AUDIT.md) · [CI](https://github.com/panagiotagrosdouli/RobotCrashLab/actions/workflows/evidence-audit.yml).

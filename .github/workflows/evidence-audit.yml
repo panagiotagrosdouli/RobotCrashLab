@@ -1,0 +1,31 @@
+name: Published native evidence audit
+on:
+  push:
+    paths:
+      - 'docs/demo*/**'
+      - 'robotcrashlab/demo_audit.py'
+      - 'tests/test_demo_audit.py'
+      - '.github/workflows/evidence-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p test_demo_audit.py -v
+      - run: |
+          python -m robotcrashlab.demo_audit docs/demo --output results/fault-audit.json
+          if test -f docs/demo-clean/SHA256SUMS; then
+            python -m robotcrashlab.demo_audit docs/demo-clean --output results/clean-audit.json
+          else
+            echo "Clean media not yet present in this commit; not audited."
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-evidence-audit
+          path: results/*-audit.json
