@@ -1,0 +1,47 @@
+name: Native SLAM ablation comparison
+on:
+  workflow_run:
+    workflows: ["Live Gazebo SLAM Nav2 and RViz"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Native navigation run ID containing all four ablation arms
+        required: true
+        default: '50034085670'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    env:
+      SOURCE_RUN: ${{ github.event.workflow_run.id || inputs.run_id }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p test_ablation_report.py -v
+      - name: Fetch source evidence without executing artifact code
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: native-navigation-*
+          run-id: ${{ env.SOURCE_RUN }}
+          github-token: ${{ github.token }}
+          path: /tmp/ablation
+      - name: Compare all arms
+        run: |
+          python -m robotcrashlab.ablation_report /tmp/ablation --run-id "$SOURCE_RUN" --output results/ablation
+      - name: Include results in job summary
+        if: always()
+        run: |
+          if test -f results/ablation/ablation.md; then cat results/ablation/ablation.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ablation-comparison
+          path: results/ablation/

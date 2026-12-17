@@ -16,3 +16,7 @@ xvfb-run -a -s '-screen 0 1600x900x24' bash gazebo/run_navigation.sh fault odome
 ```
 
 All four trials are commissioning comparisons, not statistical replication. A successful odometry-only mission would support a follow-up investigation of scan matching, but would not alone establish causality or general superiority. Failed jobs and negative evidence remain visible. Native validation pending.
+
+## Automated cross-arm report
+
+The read-only workflow `ablation-report.yml` runs after native navigation completes on main, or manually for a specified source run. It downloads the four named source artifacts, checks variant and mode provenance, retains missing/failed arms, and publishes JSON and Markdown summaries with action outcomes, dropped scans and map transition connectivity. It never executes downloaded code or edits source maps. Successful aggregation does not mean all four missions succeeded; individual mission and evidence status remain visible. Earlier two-arm runs will be reported as incomplete. No statistical inference is made from the four commissioning runs.
