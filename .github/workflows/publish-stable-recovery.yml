@@ -1,0 +1,63 @@
+name: Publish stable LiDAR fault recovery evidence
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-stable-recovery.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-navigation-fault-odometry-only
+          run-id: 50047608318
+          github-token: ${{ github.token }}
+          path: /tmp/stable-recovery
+      - name: Verify original evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          src=/tmp/stable-recovery
+          echo "bbf51b60f5126d8e99e68390364136aa0b6b943308296273613033a5a86d46c4  $src/mission.mp4" | sha256sum -c -
+          python3 - "$src" <<'PY'
+          import json,hashlib,sys
+          from pathlib import Path
+          p=Path(sys.argv[1])
+          d=json.loads((p/"mission.json").read_text())
+          e=json.loads((p/"evidence_receipt.json").read_text())
+          a=json.loads((p/"attitude_audit.json").read_text())
+          g=json.loads((p/"gate.json").read_text())
+          assert d["status"]==4 and d["error"]==0 and d["passed"] is True
+          assert d["world_variant"]=="stable" and d["slam_variant"]=="odometry_only"
+          assert e["passed"] is True and e["mode"]=="fault"
+          assert d["stale_seen"] and d["resumed"] and g["dropped"]==20
+          assert a["passed"] is True and a["max_tilt_deg"]<=5
+          for name,digest in e["sha256"].items():
+              assert hashlib.sha256((p/name).read_bytes()).hexdigest()==digest,name
+          PY
+          ffmpeg -v error -xerror -i "$src/mission.mp4" -f null -
+          dst=docs/demo-stable-recovery
+          mkdir -p "$dst"
+          cp "$src"/{mission.mp4,mission.json,gate.json,map.pgm,map.json,report.html,evidence_receipt.json,video_metadata.json,bag_info.txt,attitude_audit.json,world.sdf,world_variant.txt,slam_variant.txt} "$dst"/
+          ffmpeg -v error -y -ss 8 -i "$src/mission.mp4" -frames:v 1 -threads 1 "$dst/frame.png"
+          ffmpeg -v error -y -i "$src/mission.mp4" -vf 'fps=5,scale=800:-1' -loop 0 "$dst/demo.gif"
+          (cd "$dst";sha256sum mission.mp4 mission.json gate.json map.pgm map.json report.html evidence_receipt.json video_metadata.json bag_info.txt attitude_audit.json world.sdf world_variant.txt slam_variant.txt frame.png demo.gif > SHA256SUMS)
+      - name: Publish media
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/demo-stable-recovery
+          git diff --cached --quiet && exit 0
+          git commit -m "Publish successful stabilized LiDAR recovery native recording"
+          git pull --rebase origin main
+          git push origin HEAD:main
