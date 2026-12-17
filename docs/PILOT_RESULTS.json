@@ -1,0 +1,145 @@
+{
+  "python_version": "3.13.5",
+  "scope": "deterministic synthetic pilot; executed locally; CI not run at time of local recording",
+  "tests_exit": 0,
+  "test_output": "test_clean (test_core.TestRecovery.test_clean) ... ok\ntest_fault (test_core.TestRecovery.test_fault) ... ok\ntest_limit (test_core.TestRecovery.test_limit) ... ok\ntest_no_route (test_core.TestRecovery.test_no_route) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 0.002s\n\nOK\n",
+  "demo_exit": 0,
+  "demo": {
+    "clean_stop": {
+      "success": true,
+      "steps": 6,
+      "detections": 0,
+      "replans": 0,
+      "trace": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          6,
+          1
+        ]
+      ]
+    },
+    "clean_replan": {
+      "success": true,
+      "steps": 6,
+      "detections": 0,
+      "replans": 0,
+      "trace": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          1
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          5,
+          1
+        ],
+        [
+          6,
+          1
+        ]
+      ]
+    },
+    "fault_stop": {
+      "success": false,
+      "steps": 2,
+      "detections": 1,
+      "replans": 0,
+      "trace": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ]
+    },
+    "fault_replan": {
+      "success": true,
+      "steps": 8,
+      "detections": 1,
+      "replans": 1,
+      "trace": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          4,
+          2
+        ],
+        [
+          5,
+          2
+        ],
+        [
+          6,
+          2
+        ],
+        [
+          6,
+          1
+        ]
+      ]
+    }
+  }
+}
